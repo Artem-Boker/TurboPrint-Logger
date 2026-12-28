@@ -1,45 +1,66 @@
 from __future__ import annotations
 
-from datetime import datetime
+from collections.abc import Callable
 from string import Template
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import Any
 
 from colorama import Style
 
-from turboprint_logger.core.levels import LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.interfaces import Formatter
 from turboprint_logger.utils.traceback import with_traceback
 
-if TYPE_CHECKING:
-    from turboprint_logger.core.logger import Logger
-
 __all__ = ("SimpleFormatter",)
 
+type _Getter = Callable[[SimpleFormatter, Record], Any]
 
-class FormatDict(TypedDict):
-    message: str
-    level: LevelType
-    level_name: str
-    level_value: int
-    level_emoji: str | None
-    logger: Logger
-    logger_name: str
-    date: str
-    time: str
-    datetime: datetime
-    sequence_id: int
-    logger_id: int
-    context: dict[str, Any]
-    tags: set[str]
-    flags: dict[str, bool]
-    file: str
-    function: str
-    line: int
+
+def _date(formatter: SimpleFormatter, record: Record) -> str:
+    value = record.date_time.date()
+    if formatter.date_format:
+        return value.strftime(formatter.date_format)
+    return value.isoformat()
+
+
+def _time(formatter: SimpleFormatter, record: Record) -> str:
+    value = record.date_time.time()
+    if formatter.time_format:
+        return value.strftime(formatter.time_format)
+    return value.isoformat()
+
+
+_GETTERS: dict[str, _Getter] = {
+    "message": lambda _, r: r.message,
+    "level": lambda _, r: r.level,
+    "level_name": lambda _, r: r.level.name,
+    "level_value": lambda _, r: r.level.value,
+    "level_emoji": lambda _, r: r.level.emoji,
+    "logger": lambda _, r: r.logger,
+    "logger_name": lambda _, r: r.logger.name,
+    "date": _date,
+    "time": _time,
+    "datetime": lambda _, r: r.date_time,
+    "sequence_id": lambda _, r: r.sequence_id,
+    "logger_id": lambda _, r: r.logger_id,
+    "context": lambda _, r: r.context,
+    "tags": lambda _, r: r.tags,
+    "flags": lambda _, r: r.flags,
+    "file": lambda _, r: r.file,
+    "function": lambda _, r: r.function,
+    "line": lambda _, r: r.line,
+}
 
 
 class SimpleFormatter(Formatter):
-    __slots__ = ("colored", "date_format", "show_traceback", "template", "time_format")
+    __slots__ = (
+        "_fields",
+        "_parsed",
+        "colored",
+        "date_format",
+        "show_traceback",
+        "template",
+        "time_format",
+    )
 
     def __init__(
         self,
@@ -52,48 +73,28 @@ class SimpleFormatter(Formatter):
     ) -> None:
         self.show_traceback = show_traceback
         self.template = Template(template)
+        self._parsed: Template | None = None
+        self._fields: tuple[tuple[str, _Getter], ...] = ()
         self.date_format = date_format
         self.time_format = time_format
         self.colored = colored
 
+    def _template_fields(self) -> tuple[Template, tuple[tuple[str, _Getter], ...]]:
+        template = self.template
+        if template is not self._parsed:
+            self._fields = tuple(
+                (name, _GETTERS[name])
+                for name in template.get_identifiers()
+                if name in _GETTERS
+            )
+            self._parsed = template
+        return template, self._fields
+
     def format(self, record: Record) -> str:
-
-        date_obj = record.date_time.date()
-        date_str = (
-            date_obj.strftime(self.date_format)
-            if self.date_format
-            else date_obj.isoformat()
-        )
-
-        time_obj = record.date_time.time()
-        time_str = (
-            time_obj.strftime(self.time_format)
-            if self.time_format
-            else time_obj.isoformat()
-        )
-
-        record_format = FormatDict(
-            message=record.message,
-            level=record.level,
-            level_name=record.level.name,
-            level_value=record.level.value,
-            level_emoji=record.level.emoji,
-            logger=record.logger,
-            logger_name=record.logger.name,
-            date=date_str,
-            time=time_str,
-            datetime=record.date_time,
-            sequence_id=record.sequence_id,
-            logger_id=record.logger_id,
-            context=record.context,
-            tags=record.tags,
-            flags=record.flags,
-            file=record.file,
-            function=record.function,
-            line=record.line,
-        )
-
-        output = self.template.safe_substitute(record_format)
+        template, fields = self._template_fields()
+        output = template.safe_substitute({
+            name: getter(self, record) for name, getter in fields
+        })
         if self.show_traceback:
             output = with_traceback(record, output)
 

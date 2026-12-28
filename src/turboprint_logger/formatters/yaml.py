@@ -11,6 +11,7 @@ from turboprint_logger.utils.imports import try_import
 __all__ = ("YAMLFormatter",)
 
 dump = try_import("yaml", "dump")
+_Dumper = try_import("yaml", "CSafeDumper") or try_import("yaml", "SafeDumper")
 
 
 class YAMLFormatter(StructuredFormatter):
@@ -32,4 +33,4 @@ class YAMLFormatter(StructuredFormatter):
     def format(self, record: Record) -> str:
         data = self._build_dict(record)
         data = {key: self._default_serializer(value) for key, value in data.items()}
-        return dump(data, allow_unicode=True, sort_keys=False)  # pyright: ignore[reportOptionalCall] # ty: ignore[not-callable]
+        return dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False)  # pyright: ignore[reportOptionalCall] # ty: ignore[not-callable]

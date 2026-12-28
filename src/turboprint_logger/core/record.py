@@ -56,6 +56,49 @@ class Record:
     _maskers: tuple[Callable[[str], str], ...] = field(default=())
     _record_mode: Literal["readonly", "mutable"] = field(default="readonly")
 
+    def __init__(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
+        self,
+        message: str,
+        level: LevelType,
+        logger: Logger,
+        sequence_id: int,
+        logger_id: int,
+        file: str,
+        function: str,
+        line: int,
+        frame: FrameType | None = None,
+        date_time: datetime | None = None,
+        context: dict[str, Any] | None = None,
+        tags: set[str] | None = None,
+        flags: dict[str, bool] | None = None,
+        host_name: str = _HOSTNAME,
+        process_id: int | None = None,
+        thread_id: int | None = None,
+        exception_info: ExcInfo = (None, None, None),
+        _maskers: tuple[Callable[[str], str], ...] = (),
+        _record_mode: Literal["readonly", "mutable"] = "readonly",
+    ) -> None:
+        init = object.__setattr__  # bypass the checks in self.__setattr__
+        init(self, "message", message)
+        init(self, "level", level)
+        init(self, "logger", logger)
+        init(self, "sequence_id", sequence_id)
+        init(self, "logger_id", logger_id)
+        init(self, "file", file)
+        init(self, "function", function)
+        init(self, "line", line)
+        init(self, "frame", _getframe(1) if frame is None else frame)
+        init(self, "date_time", datetime.now(UTC) if date_time is None else date_time)
+        init(self, "context", {} if context is None else context)
+        init(self, "tags", set() if tags is None else tags)
+        init(self, "flags", {} if flags is None else flags)
+        init(self, "host_name", host_name)
+        init(self, "process_id", getpid() if process_id is None else process_id)
+        init(self, "thread_id", get_ident() if thread_id is None else thread_id)
+        init(self, "exception_info", exception_info)
+        init(self, "_maskers", _maskers)
+        init(self, "_record_mode", _record_mode)
+
     @property
     def enabled_flags(self) -> set[str]:
         return {name for name, enabled in self.flags.items() if enabled}

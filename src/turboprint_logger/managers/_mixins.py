@@ -101,8 +101,7 @@ class CollectionMixin(TemporaryMixin[T]):
         self._items = list(items)
 
     def get(self) -> tuple[T, ...]:
-        with self._lock:
-            return tuple(self._items)
+        return tuple(self._items)
 
     def add(self, *items: T) -> None:
         with self._lock:

@@ -50,8 +50,8 @@ class StatusComponent(TemporaryMixin[bool]):
         return self.copy()
 
     def __bool__(self) -> bool:
-        with self._lock:
-            return self._enabled
+        box = self._override.get()
+        return box[0] if box else self._base
 
     def __str__(self) -> str:
         return str(self.enabled)

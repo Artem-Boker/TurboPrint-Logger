@@ -105,7 +105,7 @@ class LoggerProcessing:
                 merged[key] = value
         return merged
 
-    def process(self, record: Record) -> Record | None:
+    def process(self, record: Record) -> Record | None:  # ruff: ignore[complex-structure]
         glob_manager = self._logger_state.container.globals
         glob_status = glob_manager.status
 
@@ -117,33 +117,54 @@ class LoggerProcessing:
             processors.extend(self._logger.processors.get())
 
         # 1. start processors
-        record._unlock()
-        record, applied_processors = self._apply_start_processors(record, processors)
-        final = {id(p): p for p in processors if getattr(p, "rerun_at_end", False)}
-        record, _ = self._apply_start_processors(record, final.values())
+        applied_processors: list[Processor] = []
+        if processors:
+            record._unlock()
+            record, applied_processors = self._apply_start_processors(
+                record, processors
+            )
+            if len(processors) > 1:
+                final = {
+                    id(p): p for p in processors if getattr(p, "rerun_at_end", False)
+                }
+                record, _ = self._apply_start_processors(record, final.values())
         record._lock()
-        # 2. global filters
+        # 2. global filters: статусы проверяются, только если фильтры есть
+        filters = glob_manager.filters.get()
         if (
-            glob_status.global_filters and self._logger.status.global_filters
-        ) and not self._apply_filters(record, glob_manager.filters.get()):
+            filters
+            and glob_status.global_filters
+            and self._logger.status.global_filters
+            and not self._apply_filters(record, filters)
+        ):
             return None
         # 3. propagation filters
         if glob_status.filters:
             for logger in self._get_logger_chain():
-                if logger.status.filters and not self._apply_filters(
-                    record, logger.filters.get()
+                filters = logger.filters.get()
+                if (
+                    filters
+                    and logger.status.filters
+                    and not self._apply_filters(record, filters)
                 ):
                     return None
         # 4. add metrics
         self._managers_state.metrics.add(record.level)
         # 5. global handlers
-        if glob_status.global_handlers and self._logger.status.global_handlers:
-            self._apply_handlers(record, glob_manager.handlers.get())
+        handlers = glob_manager.handlers.get()
+        if (
+            handlers
+            and glob_status.global_handlers
+            and self._logger.status.global_handlers
+        ):
+            self._apply_handlers(record, handlers)
         # 6. local handlers
-        if glob_status.handlers and self._logger.status.handlers:
-            self._apply_handlers(record, self._logger.handlers.get())
+        handlers = self._logger.handlers.get()
+        if handlers and glob_status.handlers and self._logger.status.handlers:
+            self._apply_handlers(record, handlers)
         # 7. end processors
-        self._apply_end_processors(record, reversed(applied_processors))
+        if applied_processors:
+            self._apply_end_processors(record, reversed(applied_processors))
 
         return record
 

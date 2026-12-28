@@ -120,7 +120,8 @@ print(len(JSONFormatter(exclude=["frame"]).format(record)) > 100)
 True
 ```
 
-YAML требует пакет `PyYAML`:
+YAML требует пакет `PyYAML`. Если он собран с `libyaml`, используется быстрый
+`CSafeDumper`, иначе `SafeDumper`:
 
 ```python
 from turboprint_logger import get_logger

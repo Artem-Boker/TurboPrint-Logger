@@ -19,8 +19,6 @@ _DEFAULT_FIELD_PATTERNS = [
     r"secret$",
     r"token$",
 ]
-# Key, separator, value. The value is only looked ahead,
-# so that a nested pair like "url: password=..." is not skipped.
 _PAIR = re_compile(
     r"""(?<![\w.-])(?P<key>[^\W\d][\w.-]*)(?=(?P<sep>["']?[ \t]*[:=][ \t]*"""
     r"""(?:(?:Bearer|Basic|Token)[ \t]+)?)"""
@@ -28,11 +26,12 @@ _PAIR = re_compile(
     IGNORECASE,
 )
 _BEARER = re_compile(r"\bBearer[ \t]+(?=[\w~+/=-]*[\d.])([\w.~+/=-]{8,})", IGNORECASE)
+_CACHE_LIMIT = 1024
 _URL_PASSWORD = re_compile(r"://[^/\s:@]*:([^/\s@]+)@")
 
 
 class SecurityProcessor(Processor):
-    __slots__ = ("_compiled_patterns", "mask_char", "mask_message")
+    __slots__ = ("_cache", "_compiled_patterns", "mask_char", "mask_message")
     rerun_at_end = True
 
     def __init__(
@@ -43,6 +42,7 @@ class SecurityProcessor(Processor):
         mask_message: bool = True,
     ) -> None:
         self.mask_message = mask_message
+        self._cache: dict[str, bool] = {}
         self._compiled_patterns = [
             re_compile(pattern.strip(), IGNORECASE)
             for pattern in sensitive_patterns or _DEFAULT_FIELD_PATTERNS
@@ -58,10 +58,7 @@ class SecurityProcessor(Processor):
             masked: dict[Any, Any] = {}
             for key, value in item.items():
                 stripped_key = key.strip() if isinstance(key, str) else key
-                if any(
-                    pattern.search(str(stripped_key))
-                    for pattern in self._compiled_patterns
-                ):
+                if self._is_sensitive(str(stripped_key)):
                     masked[stripped_key] = self.mask_char * len(str(value))
                 else:
                     masked[stripped_key] = self._mask_process(value)
@@ -69,11 +66,17 @@ class SecurityProcessor(Processor):
         return item
 
     def _is_sensitive(self, key: str) -> bool:
-        variants = (key, key.replace("-", "_"))
-        return any(p.search(v) for p in self._compiled_patterns for v in variants)
+        result = self._cache.get(key)
+        if result is None:
+            variants = {key, key.replace("-", "_")}
+            result = any(p.search(v) for p in self._compiled_patterns for v in variants)
+            if len(self._cache) < _CACHE_LIMIT:
+                self._cache[key] = result
+        return result
 
     def mask_text(self, text: str) -> str:
-        """Mask secrets written inside free text (message or traceback)."""
+        if "=" not in text and ":" not in text and "bearer" not in text.lower():
+            return text
         spans: list[tuple[int, int]] = []
         match: Match[str]
         for match in _PAIR.finditer(text):
