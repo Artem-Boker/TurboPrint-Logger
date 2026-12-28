@@ -1,0 +1,57 @@
+base.py
+  TurboPrintError(Exception)
+  LibraryImportError(TurboPrintError, ImportError)
+
+core.py
+  CoreError(TurboPrintError)
+  ContainerInstantiationError(CoreError, TypeError)
+  LoggerInstantiationError(CoreError, TypeError)
+  RecordMutationError(CoreError, AttributeError)
+  LevelError(CoreError)
+    InvalidLevelError, NegativeLevelError,
+    InvalidLevelColorError, InvalidLevelEmojiError,
+    LevelNameAlreadyExistsError,
+    LevelValueAlreadyExistsError        (все ещё и ValueError)
+    InvalidLevelTypeError               (ещё и TypeError)
+  PluginError(CoreError)
+    PluginNotFoundError (KeyError), PluginTypeError (TypeError),
+    PluginAlreadyRegisteredError (ValueError)
+
+config.py
+  ConfigError(TurboPrintError)
+    ConfigParserError, ConfigSpecError  (ещё и ValueError)
+
+handlers.py
+  HandlerError(TurboPrintError)
+  HandlerCloseError(HandlerError)       # был CloseException
+  StreamHandlerError(HandlerError)
+    InvalidStreamError, InvalidBufferSizeError,
+    InvalidStreamFlushIntervalError
+  FileHandlerError(HandlerError)
+    FileOpenError, FileWriteError, FileClosedError
+    FileHandlerConfigError
+      InvalidSeparatorError, InvalidFlushIntervalError,
+      InvalidWhenError
+
+components.py
+  ComponentError(TurboPrintError)
+  InterfaceMethodNotImplementedError(ComponentError, NotImplementedError)
+  InvalidFilterModeError, InvalidRateLimitError,
+  SamplingRateError                     (ComponentError, ValueError)
+
+state.py
+  StateError(TurboPrintError)
+  ItemNotFoundError(StateError, KeyError)
+  TemporaryMixinError(StateError, TypeError)
+
+decorators.py
+  RetryError(TurboPrintError)
+    RetryLimitExceededError, UnknownRetryError
+
+validation.py
+  InvalidNameError(TurboPrintError, ValueError)
+    InvalidContainerNameError, InvalidContextKeyError,
+    InvalidFlagKeyError, InvalidLevelNameError,
+    InvalidLoggerNameError
+  TranslateError(TurboPrintError)
+    TranslateLanguageError, TranslateKeyError
