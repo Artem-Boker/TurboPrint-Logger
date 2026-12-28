@@ -40,14 +40,14 @@ print(log.context.get(), log.tags.get())
 Наверху — ключ `loggers`, под ним имена логгеров (`root` — корневой). Другие ключи
 верхнего уровня игнорируются.
 
-| Ключ логгера | Что писать |
-| ------------ | ---------- |
-| `level` | имя или число уровня |
-| `formatter` | имя или объект с `name` |
+| Ключ логгера                        | Что писать                        |
+| ----------------------------------- | --------------------------------- |
+| `level`                             | имя или число уровня              |
+| `formatter`                         | имя или объект с `name`           |
 | `handlers`, `filters`, `processors` | список имён или объектов с `name` |
-| `context`, `flags` | объект |
-| `tags` | список |
-| `propagate`, `status` | `true` / `false` |
+| `context`, `flags`                  | объект                            |
+| `tags`                              | список                            |
+| `propagate`, `status`               | `true` / `false`                  |
 
 Для `propagate`, `status` и значений `flags` принимаются `true`/`false`, `1`/`0`,
 `yes`/`no`, `on`/`off`, в том числе в кавычках. Другое значение или неизвестный ключ
@@ -66,14 +66,14 @@ loggers:
     handlers:
       - name: StreamHandler
         level: WARNING
-        formatter: {name: PlainFormatter}
+        formatter: { name: PlainFormatter }
       - name: RotatingFileHandler
         kwargs:
           file_path: logs/app.log
           max_bytes: 1000000
           backup_count: 3
           filters:
-            - {name: LevelFilter, min_level: ERROR}
+            - { name: LevelFilter, min_level: ERROR }
     processors: [SecurityProcessor]
 ```
 
@@ -85,13 +85,13 @@ loggers:
 
 `ConfigManager(container=None)` настраивает указанный контейнер (или `default`).
 
-| Метод | Действие |
-| ----- | -------- |
-| `parse_file(path)` | прочитать файл и вернуть словарь |
-| `load_file(path, merge=False)` | прочитать и применить |
-| `apply(config, merge=False)` | применить готовый словарь |
-| `apply_logger(logger, config, merge=False)` | настроить один логгер |
-| `register_parser(расширение, функция)` | добавить формат файла |
+| Метод                                       | Действие                         |
+| ------------------------------------------- | -------------------------------- |
+| `parse_file(path)`                          | прочитать файл и вернуть словарь |
+| `load_file(path, merge=False)`              | прочитать и применить            |
+| `apply(config, merge=False)`                | применить готовый словарь        |
+| `apply_logger(logger, config, merge=False)` | настроить один логгер            |
+| `register_parser(расширение, функция)`      | добавить формат файла            |
 
 ```python
 from pathlib import Path

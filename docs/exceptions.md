@@ -263,13 +263,13 @@ except LibraryImportError:
 
 ## Редкие ошибки
 
-| Исключение | Когда |
-| ---------- | ----- |
-| `handlers.FileWriteError` | не удалась запись в файл (выводится в `stderr`) |
-| `handlers.FileClosedError` | файл оказался закрыт во время записи |
-| `handlers.CloseException` | обработчик не смог закрыться |
-| `decorators.UnknownRetryError` | `retry` завершился без известной причины |
-| `translate.TranslateKeyError`, `translate.TranslateLanguageError` | внутренняя ошибка файлов перевода |
+| Исключение                                                        | Когда                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------- |
+| `handlers.FileWriteError`                                         | не удалась запись в файл (выводится в `stderr`) |
+| `handlers.FileClosedError`                                        | файл оказался закрыт во время записи            |
+| `handlers.CloseException`                                         | обработчик не смог закрыться                    |
+| `decorators.UnknownRetryError`                                    | `retry` завершился без известной причины        |
+| `translate.TranslateKeyError`, `translate.TranslateLanguageError` | внутренняя ошибка файлов перевода               |
 
 Пример перехвата ошибки закрытия:
 
@@ -327,184 +327,183 @@ True
 «Да» — класс встречается в коде библиотеки за пределами пакета `exceptions`. «Нет» —
 это либо базовый класс группы, либо заготовка на будущее.
 
-
 ### base
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `TurboPrintException` | `Exception` | нет |
-| `LibraryImportError` | `TurboPrintException` | да |
+| Класс                 | Родитель              | Используется |
+| --------------------- | --------------------- | :----------: |
+| `TurboPrintException` | `Exception`           |     нет      |
+| `LibraryImportError`  | `TurboPrintException` |      да      |
 
 ### cli
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `CliException` | `TurboPrintException` | нет |
+| Класс          | Родитель              | Используется |
+| -------------- | --------------------- | :----------: |
+| `CliException` | `TurboPrintException` |     нет      |
 
 ### core
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `CoreException` | `TurboPrintException` | нет |
-| `ContainerException` | `CoreException` | нет |
-| `ContainerInstantiationError` | `ContainerException` | да |
-| `ContainerAlreadyExistsError` | `ContainerException` | да |
-| `LevelException` | `CoreException` | нет |
-| `InvalidLevelColorError` | `LevelException` | да |
-| `InvalidLevelEmojiError` | `LevelException` | да |
-| `LevelNameAlreadyExistsError` | `LevelException` | да |
-| `LevelValueAlreadyExistsError` | `LevelException` | да |
-| `NegativeLevelError` | `LevelException` | да |
-| `InvalidLevelError` | `LevelException` | да |
-| `InvalidLevelTypeError` | `LevelException` | да |
-| `LoggerException` | `CoreException` | нет |
-| `LoggerInstantiationError` | `LoggerException` | да |
-| `LoggerAlreadyExistsError` | `LoggerException` | да |
-| `IntrospectionException` | `LoggerException` | нет |
-| `LoggerLevelsException` | `LoggerException` | нет |
-| `LoggerManagersException` | `LoggerException` | нет |
-| `PluginException` | `CoreException` | нет |
-| `PluginNotFoundError` | `PluginException` | да |
-| `PluginAlreadyRegisteredError` | `PluginException` | да |
-| `PluginTypeError` | `PluginException` | да |
-| `RecordException` | `CoreException` | нет |
-| `RecordMutationError` | `RecordException` | да |
+| Класс                          | Родитель              | Используется |
+| ------------------------------ | --------------------- | :----------: |
+| `CoreException`                | `TurboPrintException` |     нет      |
+| `ContainerException`           | `CoreException`       |     нет      |
+| `ContainerInstantiationError`  | `ContainerException`  |      да      |
+| `ContainerAlreadyExistsError`  | `ContainerException`  |      да      |
+| `LevelException`               | `CoreException`       |     нет      |
+| `InvalidLevelColorError`       | `LevelException`      |      да      |
+| `InvalidLevelEmojiError`       | `LevelException`      |      да      |
+| `LevelNameAlreadyExistsError`  | `LevelException`      |      да      |
+| `LevelValueAlreadyExistsError` | `LevelException`      |      да      |
+| `NegativeLevelError`           | `LevelException`      |      да      |
+| `InvalidLevelError`            | `LevelException`      |      да      |
+| `InvalidLevelTypeError`        | `LevelException`      |      да      |
+| `LoggerException`              | `CoreException`       |     нет      |
+| `LoggerInstantiationError`     | `LoggerException`     |      да      |
+| `LoggerAlreadyExistsError`     | `LoggerException`     |      да      |
+| `IntrospectionException`       | `LoggerException`     |     нет      |
+| `LoggerLevelsException`        | `LoggerException`     |     нет      |
+| `LoggerManagersException`      | `LoggerException`     |     нет      |
+| `PluginException`              | `CoreException`       |     нет      |
+| `PluginNotFoundError`          | `PluginException`     |      да      |
+| `PluginAlreadyRegisteredError` | `PluginException`     |      да      |
+| `PluginTypeError`              | `PluginException`     |      да      |
+| `RecordException`              | `CoreException`       |     нет      |
+| `RecordMutationError`          | `RecordException`     |      да      |
 
 ### decorators
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `DecoratorException` | `TurboPrintException` | нет |
-| `DeprecatedDecoratorException` | `DecoratorException` | нет |
-| `EventDecoratorException` | `DecoratorException` | нет |
-| `RetryException` | `DecoratorException` | нет |
-| `RetryLimitExceededError` | `RetryException` | да |
-| `UnknownRetryError` | `RetryException` | да |
-| `TimedDecoratorException` | `DecoratorException` | нет |
+| Класс                          | Родитель              | Используется |
+| ------------------------------ | --------------------- | :----------: |
+| `DecoratorException`           | `TurboPrintException` |     нет      |
+| `DeprecatedDecoratorException` | `DecoratorException`  |     нет      |
+| `EventDecoratorException`      | `DecoratorException`  |     нет      |
+| `RetryException`               | `DecoratorException`  |     нет      |
+| `RetryLimitExceededError`      | `RetryException`      |      да      |
+| `UnknownRetryError`            | `RetryException`      |      да      |
+| `TimedDecoratorException`      | `DecoratorException`  |     нет      |
 
 ### filters
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `FilterException` | `TurboPrintException` | нет |
-| `NameFilterException` | `FilterException` | нет |
-| `InvalidFilterModeError` | `NameFilterException` | да |
-| `RateLimitFilterException` | `FilterException` | нет |
-| `InvalidRateLimitError` | `RateLimitFilterException` | да |
-| `CallbackFilterException` | `FilterException` | нет |
-| `CompositeFilterException` | `FilterException` | нет |
-| `ContextFilterException` | `FilterException` | нет |
-| `CooldownFilterException` | `FilterException` | нет |
-| `DeduplicationFilterException` | `FilterException` | нет |
-| `ExceptionFilterException` | `FilterException` | нет |
+| Класс                          | Родитель                   | Используется |
+| ------------------------------ | -------------------------- | :----------: |
+| `FilterException`              | `TurboPrintException`      |     нет      |
+| `NameFilterException`          | `FilterException`          |     нет      |
+| `InvalidFilterModeError`       | `NameFilterException`      |      да      |
+| `RateLimitFilterException`     | `FilterException`          |     нет      |
+| `InvalidRateLimitError`        | `RateLimitFilterException` |      да      |
+| `CallbackFilterException`      | `FilterException`          |     нет      |
+| `CompositeFilterException`     | `FilterException`          |     нет      |
+| `ContextFilterException`       | `FilterException`          |     нет      |
+| `CooldownFilterException`      | `FilterException`          |     нет      |
+| `DeduplicationFilterException` | `FilterException`          |     нет      |
+| `ExceptionFilterException`     | `FilterException`          |     нет      |
 
 ### formatters
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `FormatterException` | `TurboPrintException` | нет |
-| `JsonFormatterException` | `FormatterException` | нет |
-| `PlainFormatterException` | `FormatterException` | нет |
-| `RegexFormatterException` | `FormatterException` | нет |
-| `SimpleFormatterException` | `FormatterException` | нет |
+| Класс                      | Родитель              | Используется |
+| -------------------------- | --------------------- | :----------: |
+| `FormatterException`       | `TurboPrintException` |     нет      |
+| `JsonFormatterException`   | `FormatterException`  |     нет      |
+| `PlainFormatterException`  | `FormatterException`  |     нет      |
+| `RegexFormatterException`  | `FormatterException`  |     нет      |
+| `SimpleFormatterException` | `FormatterException`  |     нет      |
 
 ### handlers
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `HandlerException` | `TurboPrintException` | нет |
-| `CloseException` | `HandlerException` | да |
-| `QueueHandlerException` | `HandlerException` | нет |
-| `QueueHandlerClosedError` | `QueueHandlerException` | нет |
-| `SamplingHandlerException` | `HandlerException` | нет |
-| `SamplingRateError` | `SamplingHandlerException` | да |
-| `BufferedStreamHandlerException` | `StreamHandlerException` | нет |
-| `CallbackHandlerException` | `HandlerException` | нет |
-| `FileHandlerException` | `HandlerException` | нет |
-| `FileClosedError` | `FileHandlerException` | да |
-| `FileHandlerConfigError` | `FileHandlerException` | да |
-| `InvalidSeparatorError` | `FileHandlerConfigError` | да |
-| `InvalidFlushIntervalError` | `FileHandlerConfigError` | да |
-| `FileOpenError` | `FileHandlerException` | да |
-| `FileWriteError` | `FileHandlerException` | да |
-| `NullHandlerException` | `HandlerException` | нет |
-| `RotatingFileHandlerException` | `HandlerException` | нет |
-| `InvalidWhenValueRotatingFileHandlerError` | `RotatingFileHandlerException` | да |
-| `RoutedHandlerException` | `HandlerException` | нет |
-| `StreamHandlerException` | `HandlerException` | нет |
-| `InvalidStreamError` | `StreamHandlerException` | да |
-| `InvalidBufferSizeError` | `StreamHandlerException` | да |
-| `InvalidStreamFlushIntervalError` | `StreamHandlerException` | да |
-| `TimedRotatingFileHandlerException` | `RotatingFileHandlerException` | нет |
+| Класс                                      | Родитель                       | Используется |
+| ------------------------------------------ | ------------------------------ | :----------: |
+| `HandlerException`                         | `TurboPrintException`          |     нет      |
+| `CloseException`                           | `HandlerException`             |      да      |
+| `QueueHandlerException`                    | `HandlerException`             |     нет      |
+| `QueueHandlerClosedError`                  | `QueueHandlerException`        |     нет      |
+| `SamplingHandlerException`                 | `HandlerException`             |     нет      |
+| `SamplingRateError`                        | `SamplingHandlerException`     |      да      |
+| `BufferedStreamHandlerException`           | `StreamHandlerException`       |     нет      |
+| `CallbackHandlerException`                 | `HandlerException`             |     нет      |
+| `FileHandlerException`                     | `HandlerException`             |     нет      |
+| `FileClosedError`                          | `FileHandlerException`         |      да      |
+| `FileHandlerConfigError`                   | `FileHandlerException`         |      да      |
+| `InvalidSeparatorError`                    | `FileHandlerConfigError`       |      да      |
+| `InvalidFlushIntervalError`                | `FileHandlerConfigError`       |      да      |
+| `FileOpenError`                            | `FileHandlerException`         |      да      |
+| `FileWriteError`                           | `FileHandlerException`         |      да      |
+| `NullHandlerException`                     | `HandlerException`             |     нет      |
+| `RotatingFileHandlerException`             | `HandlerException`             |     нет      |
+| `InvalidWhenValueRotatingFileHandlerError` | `RotatingFileHandlerException` |      да      |
+| `RoutedHandlerException`                   | `HandlerException`             |     нет      |
+| `StreamHandlerException`                   | `HandlerException`             |     нет      |
+| `InvalidStreamError`                       | `StreamHandlerException`       |      да      |
+| `InvalidBufferSizeError`                   | `StreamHandlerException`       |      да      |
+| `InvalidStreamFlushIntervalError`          | `StreamHandlerException`       |      да      |
+| `TimedRotatingFileHandlerException`        | `RotatingFileHandlerException` |     нет      |
 
 ### integrations
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `IntegrationException` | `TurboPrintException` | нет |
-| `LoggingIntegrationException` | `IntegrationException` | нет |
+| Класс                         | Родитель               | Используется |
+| ----------------------------- | ---------------------- | :----------: |
+| `IntegrationException`        | `TurboPrintException`  |     нет      |
+| `LoggingIntegrationException` | `IntegrationException` |     нет      |
 
 ### interfaces
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `InterfaceException` | `TurboPrintException` | нет |
-| `InterfaceMethodNotImplementedError` | `InterfaceException` | да |
+| Класс                                | Родитель              | Используется |
+| ------------------------------------ | --------------------- | :----------: |
+| `InterfaceException`                 | `TurboPrintException` |     нет      |
+| `InterfaceMethodNotImplementedError` | `InterfaceException`  |      да      |
 
 ### managers
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `ManagerException` | `TurboPrintException` | нет |
-| `ItemNotFoundError` | `ManagerException` | да |
-| `TemporaryMixinError` | `ManagerException` | да |
-| `CollectionsException` | `ManagerException` | нет |
-| `ConfigManagerException` | `ManagerException` | нет |
-| `ConfigParserError` | `ConfigManagerException` | да |
-| `ConfigSpecError` | `ConfigManagerException` | да |
-| `ConfigReloadError` | `ConfigManagerException` | нет |
-| `ConfigWatchAlreadyRunningError` | `ConfigReloadError` | нет |
-| `ContextManagerException` | `ManagerException` | нет |
-| `FiltersManagerException` | `ManagerException` | нет |
-| `FlagsManagerException` | `ManagerException` | нет |
-| `FormatterManagerException` | `ManagerException` | нет |
-| `HandlersManagerException` | `ManagerException` | нет |
-| `LevelManagerException` | `ManagerException` | нет |
-| `LocaleManagerException` | `ManagerException` | нет |
-| `MetricsException` | `ManagerException` | нет |
-| `NegativeMetricsCountError` | `MetricsException` | нет |
-| `ProcessorsManagerException` | `ManagerException` | нет |
-| `StatusManagerException` | `ManagerException` | нет |
-| `TagsManagerException` | `ManagerException` | нет |
+| Класс                            | Родитель                 | Используется |
+| -------------------------------- | ------------------------ | :----------: |
+| `ManagerException`               | `TurboPrintException`    |     нет      |
+| `ItemNotFoundError`              | `ManagerException`       |      да      |
+| `TemporaryMixinError`            | `ManagerException`       |      да      |
+| `CollectionsException`           | `ManagerException`       |     нет      |
+| `ConfigManagerException`         | `ManagerException`       |     нет      |
+| `ConfigParserError`              | `ConfigManagerException` |      да      |
+| `ConfigSpecError`                | `ConfigManagerException` |      да      |
+| `ConfigReloadError`              | `ConfigManagerException` |     нет      |
+| `ConfigWatchAlreadyRunningError` | `ConfigReloadError`      |     нет      |
+| `ContextManagerException`        | `ManagerException`       |     нет      |
+| `FiltersManagerException`        | `ManagerException`       |     нет      |
+| `FlagsManagerException`          | `ManagerException`       |     нет      |
+| `FormatterManagerException`      | `ManagerException`       |     нет      |
+| `HandlersManagerException`       | `ManagerException`       |     нет      |
+| `LevelManagerException`          | `ManagerException`       |     нет      |
+| `LocaleManagerException`         | `ManagerException`       |     нет      |
+| `MetricsException`               | `ManagerException`       |     нет      |
+| `NegativeMetricsCountError`      | `MetricsException`       |     нет      |
+| `ProcessorsManagerException`     | `ManagerException`       |     нет      |
+| `StatusManagerException`         | `ManagerException`       |     нет      |
+| `TagsManagerException`           | `ManagerException`       |     нет      |
 
 ### processors
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `ProcessorException` | `TurboPrintException` | нет |
-| `CallbackProcessorException` | `ProcessorException` | нет |
-| `FieldsProcessorException` | `ProcessorException` | нет |
-| `MessageContextProcessorException` | `ProcessorException` | нет |
-| `SecurityProcessorException` | `ProcessorException` | нет |
+| Класс                              | Родитель              | Используется |
+| ---------------------------------- | --------------------- | :----------: |
+| `ProcessorException`               | `TurboPrintException` |     нет      |
+| `CallbackProcessorException`       | `ProcessorException`  |     нет      |
+| `FieldsProcessorException`         | `ProcessorException`  |     нет      |
+| `MessageContextProcessorException` | `ProcessorException`  |     нет      |
+| `SecurityProcessorException`       | `ProcessorException`  |     нет      |
 
 ### translate
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `TranslateException` | `TurboPrintException` | нет |
-| `TranslateLanguageError` | `TranslateException` | да |
-| `TranslateKeyError` | `TranslateException` | да |
+| Класс                    | Родитель              | Используется |
+| ------------------------ | --------------------- | :----------: |
+| `TranslateException`     | `TurboPrintException` |     нет      |
+| `TranslateLanguageError` | `TranslateException`  |      да      |
+| `TranslateKeyError`      | `TranslateException`  |      да      |
 
 ### utils
 
-| Класс | Родитель | Используется |
-| ----- | -------- | :----------: |
-| `UtilsException` | `TurboPrintException` | нет |
-| `NormalizerException` | `UtilsException` | да |
-| `InvalidContainerNameError` | `NormalizerException` | да |
-| `InvalidContextKeyError` | `NormalizerException` | да |
-| `InvalidFlagKeyError` | `NormalizerException` | да |
-| `InvalidLevelNameError` | `NormalizerException` | да |
-| `InvalidLoggerNameError` | `NormalizerException` | да |
-| `ReservedUtilsException` | `UtilsException` | нет |
-| `StdUtilsException` | `UtilsException` | нет |
+| Класс                       | Родитель              | Используется |
+| --------------------------- | --------------------- | :----------: |
+| `UtilsException`            | `TurboPrintException` |     нет      |
+| `NormalizerException`       | `UtilsException`      |      да      |
+| `InvalidContainerNameError` | `NormalizerException` |      да      |
+| `InvalidContextKeyError`    | `NormalizerException` |      да      |
+| `InvalidFlagKeyError`       | `NormalizerException` |      да      |
+| `InvalidLevelNameError`     | `NormalizerException` |      да      |
+| `InvalidLoggerNameError`    | `NormalizerException` |      да      |
+| `ReservedUtilsException`    | `UtilsException`      |     нет      |
+| `StdUtilsException`         | `UtilsException`      |     нет      |

@@ -27,8 +27,8 @@ tp version
 
 ```text
 TurboPrint-Logger
-version: 0.4.1
-CLI version: 0.0.1
+version: 0.5.0
+CLI version: 0.1.0
 ```
 
 ## demo levels
@@ -68,7 +68,7 @@ tp watch --all           # также extras и необязательные п�
 ```
 
 ```text
-TurboPrint-Logger 0.4.1
+TurboPrint-Logger 0.5.0
 ├── colorama 0.4.6
 ├── emoji 2.16.0
 └── markupsafe 3.0.4

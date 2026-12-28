@@ -77,10 +77,10 @@ logging.getLogger("lib").warning("переслано")
 [конфигурация из файла](configuration.md) создаёт компоненты. Встроенные классы уже
 зарегистрированы.
 
-| Зарегистрировать | Получить |
-| ---------------- | -------- |
-| `register_handler` | `get_handler` |
-| `register_filter` | `get_filter` |
+| Зарегистрировать     | Получить        |
+| -------------------- | --------------- |
+| `register_handler`   | `get_handler`   |
+| `register_filter`    | `get_filter`    |
 | `register_formatter` | `get_formatter` |
 | `register_processor` | `get_processor` |
 

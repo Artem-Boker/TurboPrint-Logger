@@ -8,16 +8,16 @@ uv sync --all-groups --all-extras
 
 ## Сессии nox
 
-| Команда | Что делает |
-| ------- | ---------- |
-| `nox -s tests` | pytest |
-| `nox -s lints` | `ruff check`, `ty check` |
-| `nox -s formats` | `ruff check --fix`, `ruff format` |
-| `nox -s check_format` | проверка без правок |
-| `nox -s security` | detect-secrets, bandit, pip-audit |
-| `nox -s builds` | сборка в `dist/` |
-| `nox -s docs` | документация Sphinx в `docs/_build/html` |
-| `nox -s clean` | очистка |
+| Команда               | Что делает                               |
+| --------------------- | ---------------------------------------- |
+| `nox -s tests`        | pytest                                   |
+| `nox -s lints`        | `ruff check`, `ty check`                 |
+| `nox -s formats`      | `ruff check --fix`, `ruff format`        |
+| `nox -s check_format` | проверка без правок                      |
+| `nox -s security`     | detect-secrets, bandit, pip-audit        |
+| `nox -s builds`       | сборка в `dist/`                         |
+| `nox -s docs`         | документация Sphinx в `docs/_build/html` |
+| `nox -s clean`        | очистка                                  |
 
 `nox` без аргументов запускает всё, кроме `check_format`.
 
@@ -36,13 +36,13 @@ nox -s docs
 
 ## Скрипты `dev/`
 
-| Файл | Назначение |
-| ---- | ---------- |
-| `test-project.py` | проверяет исходники и переводы, запускает ruff и ty. **Изменяет файлы** |
-| `project-view.py` | записывает сводку о проекте в `view.json` |
+| Файл              | Назначение                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `test-project.py` | проверяет исходники и переводы, запускает ruff и ty. **Изменяет файлы**                    |
+| `project-view.py` | записывает сводку о проекте в `view.json`                                                  |
 | `zip-project.ps1` | обновляет зависимости, проверяет и упаковывает проект (нужны `uv`, `nox`, `repomix`, `7z`) |
-| `start.ps1` | готовит окружение с необязательными пакетами |
-| `test.py` | минимальный пробный запуск |
+| `start.ps1`       | готовит окружение с необязательными пакетами                                               |
+| `test.py`         | минимальный пробный запуск                                                                 |
 
 ## Структура
 
