@@ -4,7 +4,7 @@ from threading import Lock
 from time import time
 
 from turboprint_logger.core.record import Record
-from turboprint_logger.exceptions.filters import InvalidRateLimitError
+from turboprint_logger.exceptions.components import InvalidRateLimitError
 from turboprint_logger.interfaces import Filter
 from turboprint_logger.translate import t
 from turboprint_logger.utils.record import get_string_record_field

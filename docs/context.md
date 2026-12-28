@@ -248,7 +248,7 @@ print("в главном:", log.context.get())
 
 ```python
 from turboprint_logger import LocaleManager, get_logger
-from turboprint_logger.exceptions.utils import InvalidLoggerNameError
+from turboprint_logger.exceptions.validation import InvalidLoggerNameError
 
 
 def show():
@@ -276,3 +276,51 @@ Invalid logger name: !!
 ```
 
 Язык хранится отдельно для каждого потока: в новом потоке снова `en`.
+
+У каждой задачи `asyncio` язык тоже свой: она получает тот, что был установлен в
+момент её создания, а изменения внутри задачи не видны снаружи:
+
+```python
+import asyncio
+
+from turboprint_logger import LocaleManager
+
+
+async def task():
+    LocaleManager.set("ru")
+    print("в задаче:", LocaleManager.get())
+
+
+async def main():
+    await asyncio.create_task(task())
+    print("снаружи:", LocaleManager.get())
+
+
+asyncio.run(main())
+```
+
+Вывод:
+
+```text
+в задаче: ru
+снаружи: en
+```
+
+Регистр и регион не важны: `RU`, `ru_RU` и `en-US` принимаются. Другой язык вызывает
+`UnsupportedLanguageError`, а текущий язык не меняется:
+
+```python
+from turboprint_logger import LocaleManager
+from turboprint_logger.exceptions import UnsupportedLanguageError
+
+try:
+    LocaleManager.set("de")
+except UnsupportedLanguageError as exc:
+    print(exc)
+```
+
+Вывод:
+
+```text
+Locale not supported: 'de'
+```

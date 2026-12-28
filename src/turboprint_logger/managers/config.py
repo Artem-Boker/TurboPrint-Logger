@@ -19,7 +19,7 @@ from turboprint_logger.core.plugins import (
     get_handler,
     get_processor,
 )
-from turboprint_logger.exceptions.managers import ConfigParserError, ConfigSpecError
+from turboprint_logger.exceptions.config import ConfigParserError, ConfigSpecError
 from turboprint_logger.interfaces import Filter, Formatter, Handler, Processor
 from turboprint_logger.translate import t
 from turboprint_logger.utils.imports import try_import

@@ -41,7 +41,7 @@ __all__ = (
     "processors",
 )
 
-__version__ = "0.5.0"
+__version__ = "0.5.2"
 
 
 def __register_from_package(package, registry_func) -> None:  # ruff: ignore[non-empty-init-module, unannotated-parameter]

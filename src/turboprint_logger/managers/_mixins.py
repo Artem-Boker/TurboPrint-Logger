@@ -6,7 +6,7 @@ from contextvars import ContextVar
 from threading import Lock, RLock
 from typing import TypeVar
 
-from turboprint_logger.exceptions.managers import TemporaryMixinError
+from turboprint_logger.exceptions.state import TemporaryMixinError
 from turboprint_logger.translate import t
 from turboprint_logger.utils.normalizers import normalize_context_key
 

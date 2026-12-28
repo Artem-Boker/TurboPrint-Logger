@@ -17,7 +17,7 @@ from turboprint_logger.core.logger.managers import (
 )
 from turboprint_logger.core.logger.processing import LoggerProcessing
 from turboprint_logger.core.logger.types import LoggerBaseState, LoggerState
-from turboprint_logger.exceptions.core.logger.base import (
+from turboprint_logger.exceptions.core import (
     LoggerAlreadyExistsError,
     LoggerInstantiationError,
 )

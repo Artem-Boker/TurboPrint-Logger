@@ -9,8 +9,8 @@ from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.exceptions.handlers import (
     FileClosedError,
-    FileHandlerConfigError,
     FileWriteError,
+    RotationLimitRequiredError,
 )
 from turboprint_logger.handlers.file import FileHandler
 from turboprint_logger.interfaces import Filter, Formatter
@@ -59,7 +59,7 @@ class RotatingFileHandler(FileHandler):
             msg = t(
                 "handlers.rotation_limit_required", class_name=self.__class__.__name__
             )
-            raise FileHandlerConfigError(msg)
+            raise RotationLimitRequiredError(msg)
         self.compress = compress
         self.max_bytes = max_bytes
         self.max_lines = max_lines

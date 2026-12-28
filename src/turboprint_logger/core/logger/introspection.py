@@ -4,10 +4,7 @@ from turboprint_logger.core.config import Config
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.logger.managers import LoggerManagersState
 from turboprint_logger.core.logger.types import LoggerBaseState
-from turboprint_logger.exceptions.core.levels import (
-    InvalidLevelError,
-    InvalidLevelTypeError,
-)
+from turboprint_logger.exceptions.core import InvalidLevelError, InvalidLevelTypeError
 from turboprint_logger.translate import t
 
 __all__ = ("apply_config",)

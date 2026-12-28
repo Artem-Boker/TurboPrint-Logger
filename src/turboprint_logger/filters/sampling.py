@@ -3,7 +3,7 @@ from __future__ import annotations
 from random import random
 
 from turboprint_logger.core.record import Record
-from turboprint_logger.exceptions.handlers import SamplingRateError
+from turboprint_logger.exceptions.components import SamplingRateError
 from turboprint_logger.interfaces import Filter
 from turboprint_logger.translate import t
 

@@ -1,36 +1,31 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from threading import local
-from typing import Literal
+from contextvars import ContextVar
+
+from turboprint_logger.translate.base import SUPPORTED_LOCALES, normalize_locale
 
 __all__ = ("LocaleManager",)
-
-_SUPPORTED_LANGUAGES = Literal["ru", "en"]
+_language: ContextVar[SUPPORTED_LOCALES] = ContextVar("language", default="en")
 
 
 class LocaleManager:
-    _thread_local = local()
+    @classmethod
+    def get(cls) -> SUPPORTED_LOCALES:
+        return _language.get()
 
     @classmethod
-    def get(cls) -> _SUPPORTED_LANGUAGES:
-        return getattr(cls._thread_local, "language", "en")
-
-    @classmethod
-    def set(cls, language: _SUPPORTED_LANGUAGES) -> None:
-        cls._thread_local.language = language
+    def set(cls, language: str) -> None:
+        _language.set(normalize_locale(language))
 
     @classmethod
     @contextmanager
-    def temporary(cls, item: _SUPPORTED_LANGUAGES):  # ruff: ignore[missing-return-annotation-for-class-method]
-        if not hasattr(cls._thread_local, "stack"):
-            cls._thread_local.stack = []
-        cls._thread_local.stack.append(cls.get())
-        cls.set(item)
+    def temporary(cls, item: str):  # ruff: ignore[missing-return-annotation-for-class-method]
+        token = _language.set(normalize_locale(item))
         try:
             yield
         finally:
-            cls.set(cls._thread_local.stack.pop())
+            _language.reset(token)
 
     def __str__(self) -> str:
         return self.get()

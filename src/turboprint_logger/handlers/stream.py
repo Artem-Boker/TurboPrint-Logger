@@ -7,7 +7,7 @@ from typing import TextIO
 
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
-from turboprint_logger.exceptions.handlers import CloseException, InvalidStreamError
+from turboprint_logger.exceptions.handlers import HandlerCloseError, InvalidStreamError
 from turboprint_logger.interfaces import Filter, Formatter, Handler
 from turboprint_logger.translate import t
 from turboprint_logger.utils.std import write_error
@@ -61,4 +61,4 @@ class StreamHandler(Handler):
             if getattr(sys, "is_finalizing", lambda: False)():
                 return
             msg = t("handlers.stream_close_failed", exc=exc)
-            raise CloseException(msg) from exc
+            raise HandlerCloseError(msg) from exc

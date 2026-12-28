@@ -13,7 +13,7 @@ from turboprint_logger.exceptions.core import (
     LevelValueAlreadyExistsError,
     NegativeLevelError,
 )
-from turboprint_logger.exceptions.utils import InvalidLevelNameError
+from turboprint_logger.exceptions.validation import InvalidLevelNameError
 from turboprint_logger.translate import t
 from turboprint_logger.utils.normalizers import normalize_level_name
 

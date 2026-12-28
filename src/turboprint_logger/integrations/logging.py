@@ -6,7 +6,7 @@ from bisect import bisect_right
 
 from turboprint_logger.core.container import Container
 from turboprint_logger.core.levels import Level, LevelType
-from turboprint_logger.exceptions.utils import InvalidLoggerNameError
+from turboprint_logger.exceptions.validation import InvalidLoggerNameError
 
 __all__ = ("LoggingAdapter", "install_adapter", "logging_container")
 

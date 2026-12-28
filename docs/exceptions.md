@@ -9,10 +9,10 @@
 
 ```python
 from turboprint_logger import get_logger
-from turboprint_logger.exceptions.base import TurboPrintException
+from turboprint_logger.exceptions import TurboPrintException
 
 try:
-    get_logger("__main__")
+    get_logger("a..b")
 except TurboPrintException as exc:
     print(type(exc).__name__)
 ```
@@ -23,21 +23,57 @@ except TurboPrintException as exc:
 InvalidLoggerNameError
 ```
 
-Все пути ниже начинаются с `turboprint_logger.exceptions.`
+## Откуда импортировать
 
-## Как получить и поймать каждую ошибку
-
-### Имена и ключи (`utils`)
+Любой класс доступен прямо из `turboprint_logger.exceptions`. Его можно взять и из
+модуля своей группы:
 
 ```python
-from turboprint_logger import Level, get_container, get_logger
-from turboprint_logger.exceptions.utils import (
+from turboprint_logger.exceptions import InvalidLevelError
+from turboprint_logger.exceptions.core import InvalidLevelError as SameError
+
+print(InvalidLevelError is SameError)
+```
+
+Вывод:
+
+```text
+True
+```
+
+## Как ловить группу ошибок
+
+Классы образуют дерево: `except` с родителем ловит и всех его наследников.
+
+```python
+from turboprint_logger import Level
+from turboprint_logger.exceptions import CoreException, LevelException
+
+try:
+    Level.register("INFO", 1)
+except LevelException as exc:           # любая ошибка уровней
+    print(type(exc).__name__, isinstance(exc, CoreException))
+```
+
+Вывод:
+
+```text
+LevelNameAlreadyExistsError True
+```
+
+## Имена и ключи
+
+Неверные или зарезервированные имена. Общий родитель — `InvalidNameException`.
+
+```python
+from turboprint_logger.exceptions import (
     InvalidContainerNameError,
     InvalidContextKeyError,
     InvalidFlagKeyError,
     InvalidLevelNameError,
     InvalidLoggerNameError,
 )
+from turboprint_logger import Level, get_container, get_logger
 
 cases = [
     (InvalidLoggerNameError, lambda: get_logger("a..b")),
@@ -63,14 +99,12 @@ InvalidContextKeyError
 InvalidFlagKeyError
 ```
 
-`ContainerAlreadyExistsError` (`core.container`) и `LoggerAlreadyExistsError`
-(`core.logger.base`) возникают, когда в `clone` передано занятое имя.
+## Уровни
 
-### Уровни (`core`)
+Общий родитель — `LevelException`.
 
 ```python
-from turboprint_logger import Config, Level, get_logger
-from turboprint_logger.exceptions.core import (
+from turboprint_logger.exceptions import (
     InvalidLevelColorError,
     InvalidLevelEmojiError,
     InvalidLevelError,
@@ -79,6 +113,7 @@ from turboprint_logger.exceptions.core import (
     LevelValueAlreadyExistsError,
     NegativeLevelError,
 )
+from turboprint_logger import Config, Level, get_logger
 
 cases = [
     (LevelNameAlreadyExistsError, lambda: Level.register("INFO", 1)),
@@ -86,8 +121,8 @@ cases = [
     (NegativeLevelError, lambda: Level.register("NEW", -1)),
     (InvalidLevelColorError, lambda: Level.register("NEW", 1, color=" ")),
     (InvalidLevelEmojiError, lambda: Level.register("NEW", 1, emoji_alias="nope")),
-    (InvalidLevelError, lambda: get_logger("a", Config(level="LOUD"))),
-    (InvalidLevelTypeError, lambda: get_logger("b", Config(level=1.5))),
+    (InvalidLevelError, lambda: get_logger("levels.a", Config(level="LOUD"))),
+    (InvalidLevelTypeError, lambda: get_logger("levels.b", Config(level=1.5))),
 ]
 for error, action in cases:
     try:
@@ -108,55 +143,27 @@ InvalidLevelError
 InvalidLevelTypeError
 ```
 
-### Объекты, записи, плагины (`core`, `managers`, `interfaces`)
+## Контейнеры и логгеры
+
+Прямое создание объекта или занятое имя в `clone`.
 
 ```python
-from turboprint_logger import Container, Logger, get_logger
-from turboprint_logger.core.plugins import get_filter, register_filter
-from turboprint_logger.exceptions.core import (
+from turboprint_logger.exceptions import (
+    ContainerAlreadyExistsError,
     ContainerInstantiationError,
+    LoggerAlreadyExistsError,
     LoggerInstantiationError,
-    PluginAlreadyRegisteredError,
-    PluginNotFoundError,
-    PluginTypeError,
-    RecordMutationError,
 )
-from turboprint_logger.exceptions.interfaces import InterfaceMethodNotImplementedError
-from turboprint_logger.exceptions.managers import ItemNotFoundError, TemporaryMixinError
-from turboprint_logger.interfaces import Filter
+from turboprint_logger import Container, Logger, get_container, get_logger
 
-log = get_logger("a")
-
-
-class Lazy(Filter):
-    def filter(self, record):
-        return super().filter(record)
-
-
-class Other(Filter):
-    def filter(self, record):
-        return True
-
-
-def change_record():
-    log.info("x").message = "y"
-
-
-def bad_temporary():
-    with log.level.temporary():
-        pass
-
+get_container("taken")
+get_logger("busy")
 
 cases = [
     (ContainerInstantiationError, lambda: Container()),
+    (ContainerAlreadyExistsError, lambda: get_container("base").clone("taken")),
     (LoggerInstantiationError, lambda: Logger()),
-    (PluginNotFoundError, lambda: get_filter("Missing")),
-    (PluginTypeError, lambda: register_filter()(int)),
-    (PluginAlreadyRegisteredError, lambda: register_filter("LevelFilter")(Other)),
-    (RecordMutationError, change_record),
-    (InterfaceMethodNotImplementedError, lambda: Lazy().filter(None)),
-    (ItemNotFoundError, lambda: log.context.__delitem__("missing")),
-    (TemporaryMixinError, bad_temporary),
+    (LoggerAlreadyExistsError, lambda: get_logger("source").clone("busy")),
 ]
 for error, action in cases:
     try:
@@ -169,55 +176,120 @@ for error, action in cases:
 
 ```text
 ContainerInstantiationError
+ContainerAlreadyExistsError
 LoggerInstantiationError
+LoggerAlreadyExistsError
+```
+
+## Плагины
+
+Общий родитель — `PluginException`.
+
+```python
+from turboprint_logger.exceptions import (
+    PluginAlreadyRegisteredError,
+    PluginNotFoundError,
+    PluginTypeError,
+)
+from turboprint_logger.core.plugins import get_filter, register_filter
+from turboprint_logger.interfaces import Filter
+
+
+class Other(Filter):
+    def filter(self, record):
+        return True
+
+cases = [
+    (PluginNotFoundError, lambda: get_filter("Missing")),
+    (PluginTypeError, lambda: register_filter()(int)),
+    (PluginAlreadyRegisteredError, lambda: register_filter("LevelFilter")(Other)),
+]
+for error, action in cases:
+    try:
+        action()
+    except error:
+        print(error.__name__)
+```
+
+Вывод:
+
+```text
 PluginNotFoundError
 PluginTypeError
 PluginAlreadyRegisteredError
-[дата время] a | INFO: x
+```
+
+## Записи и состояние логгера
+
+Изменение записи, отсутствующий ключ, пустой `temporary`.
+
+```python
+from turboprint_logger import get_logger
+from turboprint_logger.exceptions import (
+    ItemNotFoundError,
+    RecordMutationError,
+    TemporaryMixinError,
+)
+
+log = get_logger("state")
+
+try:
+    log.info("x").message = "y"
+except RecordMutationError:
+    print("RecordMutationError")
+
+try:
+    log.context.__delitem__("missing")
+except ItemNotFoundError:
+    print("ItemNotFoundError")
+
+try:
+    with log.level.temporary():
+        pass
+except TemporaryMixinError:
+    print("TemporaryMixinError")
+```
+
+Вывод:
+
+```text
+[дата время] state | INFO: x
 RecordMutationError
-InterfaceMethodNotImplementedError
 ItemNotFoundError
 TemporaryMixinError
 ```
 
-### Обработчики и фильтры (`handlers`, `filters`)
+## Обработчики
+
+Общий родитель — `HandlerException`. Ошибки настройки файловых обработчиков
+можно ловить через `FileHandlerConfigException`.
 
 ```python
-from pathlib import Path
-
-from turboprint_logger import handlers as h
-from turboprint_logger.exceptions.filters import (
-    InvalidFilterModeError,
-    InvalidRateLimitError,
-)
-from turboprint_logger.exceptions.handlers import (
-    FileHandlerConfigError,
+from turboprint_logger.exceptions import (
     FileOpenError,
     InvalidBufferSizeError,
     InvalidFlushIntervalError,
     InvalidSeparatorError,
     InvalidStreamError,
     InvalidStreamFlushIntervalError,
-    InvalidWhenValueRotatingFileHandlerError,
-    SamplingRateError,
+    InvalidWhenError,
+    RotationLimitRequiredError,
 )
-from turboprint_logger.filters import NameFilter, RateLimitFilter, SamplingFilter
+from pathlib import Path
+
+from turboprint_logger import handlers as h
 
 Path("folder").mkdir(exist_ok=True)
+
 cases = [
     (FileOpenError, lambda: h.FileHandler("folder")),
     (InvalidSeparatorError, lambda: h.FileHandler("a.log", separator="")),
     (InvalidFlushIntervalError, lambda: h.FileHandler("a.log", flush_interval=0)),
-    (FileHandlerConfigError, lambda: h.RotatingFileHandler("b.log")),
-    (InvalidWhenValueRotatingFileHandlerError,
-     lambda: h.TimedRotatingFileHandler("c.log", when="X")),
+    (RotationLimitRequiredError, lambda: h.RotatingFileHandler("b.log")),
+    (InvalidWhenError, lambda: h.TimedRotatingFileHandler("c.log", when="X")),
     (InvalidStreamError, lambda: h.StreamHandler(object())),
     (InvalidBufferSizeError, lambda: h.BufferedStreamHandler(buffer_size=0)),
-    (InvalidStreamFlushIntervalError,
-     lambda: h.BufferedStreamHandler(flush_interval=0)),
-    (SamplingRateError, lambda: SamplingFilter(2)),
-    (InvalidRateLimitError, lambda: RateLimitFilter(0)),
-    (InvalidFilterModeError, lambda: NameFilter("a", "like")),
+    (InvalidStreamFlushIntervalError, lambda: h.BufferedStreamHandler(flush_interval=0)),
 ]
 for error, action in cases:
     try:
@@ -232,49 +304,19 @@ for error, action in cases:
 FileOpenError
 InvalidSeparatorError
 InvalidFlushIntervalError
-FileHandlerConfigError
-InvalidWhenValueRotatingFileHandlerError
+RotationLimitRequiredError
+InvalidWhenError
 InvalidStreamError
 InvalidBufferSizeError
 InvalidStreamFlushIntervalError
-SamplingRateError
-InvalidRateLimitError
-InvalidFilterModeError
 ```
 
-### Конфиг, библиотеки, повторы
+### Ошибка закрытия
 
-- `managers.ConfigParserError`, `managers.ConfigSpecError` — см.
-  [конфигурацию](configuration.md#ошибки).
-- `decorators.RetryLimitExceededError` — см.
-  [retry](decorators.md#retry-повторить-при-неудаче).
-- `base.LibraryImportError` — не установлен нужный пакет:
+`HandlerCloseError` — обработчик не смог закрыться.
 
 ```python
-from turboprint_logger.exceptions.base import LibraryImportError
-from turboprint_logger.filters import DeduplicationFilter
-
-try:
-    DeduplicationFilter()
-    print("cachetools установлен")
-except LibraryImportError:
-    print("установите cachetools")
-```
-
-## Редкие ошибки
-
-| Исключение                                                        | Когда                                           |
-| ----------------------------------------------------------------- | ----------------------------------------------- |
-| `handlers.FileWriteError`                                         | не удалась запись в файл (выводится в `stderr`) |
-| `handlers.FileClosedError`                                        | файл оказался закрыт во время записи            |
-| `handlers.CloseException`                                         | обработчик не смог закрыться                    |
-| `decorators.UnknownRetryError`                                    | `retry` завершился без известной причины        |
-| `translate.TranslateKeyError`, `translate.TranslateLanguageError` | внутренняя ошибка файлов перевода               |
-
-Пример перехвата ошибки закрытия:
-
-```python
-from turboprint_logger.exceptions.handlers import CloseException
+from turboprint_logger.exceptions import HandlerCloseError
 from turboprint_logger.handlers import StreamHandler
 
 
@@ -291,219 +333,291 @@ class Broken:
 handler = StreamHandler(Broken())
 try:
     handler.close()
-except CloseException:
-    print("CloseException")
+except HandlerCloseError:
+    print("HandlerCloseError")
 ```
 
 Вывод:
 
 ```text
-CloseException
+HandlerCloseError
 ```
 
-## Базовые классы и зарезервированные имена
+### Ошибки во время записи
 
-В пакете `exceptions` объявлено больше классов, чем выбрасывается сейчас. Одни из них
-— общие «родители» для ловли группы ошибок, другие пока нигде не используются.
+`FileWriteError` (не удалась запись) и `FileClosedError` (файл оказался закрыт)
+возникают при обработке записи. Программа не останавливается: сообщение попадает в
+`stderr`. Обе ошибки, как и `FileOpenError`, ловятся родителем
+`FileHandlerException`:
 
 ```python
-from turboprint_logger import Level
-from turboprint_logger.exceptions.core import CoreException, LevelException
+from turboprint_logger.exceptions import (
+    FileClosedError,
+    FileHandlerException,
+    FileWriteError,
+)
 
-try:
-    Level.register("INFO", 1)
-except LevelException as exc:           # любая ошибка уровней
-    print(isinstance(exc, CoreException))
+for error in (FileWriteError, FileClosedError):
+    print(issubclass(error, FileHandlerException))
 ```
 
 Вывод:
 
 ```text
 True
+True
+```
+
+## Компоненты: фильтры и интерфейсы
+
+Общий родитель — `ComponentException`.
+
+```python
+from turboprint_logger.exceptions import (
+    InterfaceMethodNotImplementedError,
+    InvalidFilterModeError,
+    InvalidRateLimitError,
+    SamplingRateError,
+)
+from turboprint_logger.filters import NameFilter, RateLimitFilter, SamplingFilter
+from turboprint_logger.interfaces import Filter
+
+
+class Lazy(Filter):
+    def filter(self, record):
+        return super().filter(record)
+
+cases = [
+    (InterfaceMethodNotImplementedError, lambda: Lazy().filter(None)),
+    (SamplingRateError, lambda: SamplingFilter(2)),
+    (InvalidRateLimitError, lambda: RateLimitFilter(0)),
+    (InvalidFilterModeError, lambda: NameFilter("a", "like")),
+]
+for error, action in cases:
+    try:
+        action()
+    except error:
+        print(error.__name__)
+```
+
+Вывод:
+
+```text
+InterfaceMethodNotImplementedError
+SamplingRateError
+InvalidRateLimitError
+InvalidFilterModeError
+```
+
+## Конфигурация
+
+`ConfigParserError` — файл не удалось прочитать, `ConfigSpecError` — в нём неверное
+значение. Общий родитель — `ConfigException`. Подробнее — в
+[конфигурации](configuration.md#ошибки).
+
+```python
+from turboprint_logger import ConfigManager
+from turboprint_logger.exceptions import ConfigException
+
+try:
+    ConfigManager().load_file("missing.json")
+except ConfigException as exc:
+    print(type(exc).__name__)
+```
+
+Вывод:
+
+```text
+ConfigParserError
+```
+
+## Декоратор retry
+
+`RetryLimitExceededError` — не помогли все попытки. `UnknownRetryError` — защитный
+случай «попытки кончились без причины», при обычной работе он не возникает. Общий
+родитель — `RetryDecoratorException`.
+
+```python
+from turboprint_logger.decorators import retry
+from turboprint_logger.exceptions import RetryDecoratorException
+
+
+@retry(max_attempts=1, delay=0, logger="app")
+def broken():
+    raise OSError("нет связи")
+
+
+try:
+    broken()
+except RetryDecoratorException as exc:
+    print(type(exc).__name__)
+```
+
+Вывод (после сообщений самого декоратора):
+
+```text
+RetryLimitExceededError
+```
+
+## Переводы
+
+`UnsupportedLanguageError` — язык не поддерживается (есть только `ru` и `en`).
+`TranslationKeyError` — нет такого ключа перевода. Общий родитель —
+`TranslationException`.
+
+```python
+from turboprint_logger import LocaleManager
+from turboprint_logger.exceptions import UnsupportedLanguageError
+
+try:
+    LocaleManager.set("de")
+except UnsupportedLanguageError as exc:
+    print(exc)
+
+print(LocaleManager.get())
+```
+
+Вывод:
+
+```text
+Locale not supported: 'de'
+en
+```
+
+```python
+from turboprint_logger.exceptions import TranslationException
+from turboprint_logger.translate.base import t
+
+for args in (("core.nope",), ("core.nope", "de")):
+    try:
+        t(*args)
+    except TranslationException as exc:
+        print(type(exc).__name__)
+```
+
+Вывод:
+
+```text
+TranslationKeyError
+UnsupportedLanguageError
+```
+
+## Нет нужной библиотеки
+
+`LibraryImportError` — не установлен дополнительный пакет. Он наследуется и от
+`ImportError`.
+
+```python
+from turboprint_logger.exceptions import LibraryImportError
+from turboprint_logger.filters import DeduplicationFilter
+
+try:
+    DeduplicationFilter()
+    print("cachetools установлен")
+except LibraryImportError:
+    print("установите cachetools")
 ```
 
 ## Полный список классов
 
-«Да» — класс встречается в коде библиотеки за пределами пакета `exceptions`. «Нет» —
-это либо базовый класс группы, либо заготовка на будущее.
+### Основа (`base`)
 
-### base
+| Класс                 | Родитель                           |
+| --------------------- | ---------------------------------- |
+| `TurboPrintException` | `Exception`                        |
+| `LibraryImportError`  | `TurboPrintException, ImportError` |
 
-| Класс                 | Родитель              | Используется |
-| --------------------- | --------------------- | :----------: |
-| `TurboPrintException` | `Exception`           |     нет      |
-| `LibraryImportError`  | `TurboPrintException` |      да      |
+### Ядро (`core`)
 
-### cli
+| Класс                          | Родитель              |
+| ------------------------------ | --------------------- |
+| `CoreException`                | `TurboPrintException` |
+| `ContainerException`           | `CoreException`       |
+| `ContainerInstantiationError`  | `ContainerException`  |
+| `ContainerAlreadyExistsError`  | `ContainerException`  |
+| `LoggerException`              | `CoreException`       |
+| `LoggerInstantiationError`     | `LoggerException`     |
+| `LoggerAlreadyExistsError`     | `LoggerException`     |
+| `RecordMutationError`          | `CoreException`       |
+| `LevelException`               | `CoreException`       |
+| `InvalidLevelError`            | `LevelException`      |
+| `NegativeLevelError`           | `LevelException`      |
+| `InvalidLevelColorError`       | `LevelException`      |
+| `InvalidLevelEmojiError`       | `LevelException`      |
+| `LevelNameAlreadyExistsError`  | `LevelException`      |
+| `LevelValueAlreadyExistsError` | `LevelException`      |
+| `InvalidLevelTypeError`        | `LevelException`      |
+| `PluginException`              | `CoreException`       |
+| `PluginNotFoundError`          | `PluginException`     |
+| `PluginTypeError`              | `PluginException`     |
+| `PluginAlreadyRegisteredError` | `PluginException`     |
 
-| Класс          | Родитель              | Используется |
-| -------------- | --------------------- | :----------: |
-| `CliException` | `TurboPrintException` |     нет      |
+### Конфигурация (`config`)
 
-### core
+| Класс               | Родитель              |
+| ------------------- | --------------------- |
+| `ConfigException`   | `TurboPrintException` |
+| `ConfigParserError` | `ConfigException`     |
+| `ConfigSpecError`   | `ConfigException`     |
 
-| Класс                          | Родитель              | Используется |
-| ------------------------------ | --------------------- | :----------: |
-| `CoreException`                | `TurboPrintException` |     нет      |
-| `ContainerException`           | `CoreException`       |     нет      |
-| `ContainerInstantiationError`  | `ContainerException`  |      да      |
-| `ContainerAlreadyExistsError`  | `ContainerException`  |      да      |
-| `LevelException`               | `CoreException`       |     нет      |
-| `InvalidLevelColorError`       | `LevelException`      |      да      |
-| `InvalidLevelEmojiError`       | `LevelException`      |      да      |
-| `LevelNameAlreadyExistsError`  | `LevelException`      |      да      |
-| `LevelValueAlreadyExistsError` | `LevelException`      |      да      |
-| `NegativeLevelError`           | `LevelException`      |      да      |
-| `InvalidLevelError`            | `LevelException`      |      да      |
-| `InvalidLevelTypeError`        | `LevelException`      |      да      |
-| `LoggerException`              | `CoreException`       |     нет      |
-| `LoggerInstantiationError`     | `LoggerException`     |      да      |
-| `LoggerAlreadyExistsError`     | `LoggerException`     |      да      |
-| `IntrospectionException`       | `LoggerException`     |     нет      |
-| `LoggerLevelsException`        | `LoggerException`     |     нет      |
-| `LoggerManagersException`      | `LoggerException`     |     нет      |
-| `PluginException`              | `CoreException`       |     нет      |
-| `PluginNotFoundError`          | `PluginException`     |      да      |
-| `PluginAlreadyRegisteredError` | `PluginException`     |      да      |
-| `PluginTypeError`              | `PluginException`     |      да      |
-| `RecordException`              | `CoreException`       |     нет      |
-| `RecordMutationError`          | `RecordException`     |      да      |
+### Обработчики (`handlers`)
 
-### decorators
+| Класс                             | Родитель                     |
+| --------------------------------- | ---------------------------- |
+| `HandlerException`                | `TurboPrintException`        |
+| `HandlerCloseError`               | `HandlerException`           |
+| `StreamHandlerException`          | `HandlerException`           |
+| `InvalidStreamError`              | `StreamHandlerException`     |
+| `InvalidBufferSizeError`          | `StreamHandlerException`     |
+| `InvalidStreamFlushIntervalError` | `StreamHandlerException`     |
+| `FileHandlerException`            | `HandlerException`           |
+| `FileOpenError`                   | `FileHandlerException`       |
+| `FileWriteError`                  | `FileHandlerException`       |
+| `FileClosedError`                 | `FileHandlerException`       |
+| `FileHandlerConfigException`      | `FileHandlerException`       |
+| `InvalidSeparatorError`           | `FileHandlerConfigException` |
+| `InvalidFlushIntervalError`       | `FileHandlerConfigException` |
+| `InvalidWhenError`                | `FileHandlerConfigException` |
+| `RotationLimitRequiredError`      | `FileHandlerConfigException` |
 
-| Класс                          | Родитель              | Используется |
-| ------------------------------ | --------------------- | :----------: |
-| `DecoratorException`           | `TurboPrintException` |     нет      |
-| `DeprecatedDecoratorException` | `DecoratorException`  |     нет      |
-| `EventDecoratorException`      | `DecoratorException`  |     нет      |
-| `RetryException`               | `DecoratorException`  |     нет      |
-| `RetryLimitExceededError`      | `RetryException`      |      да      |
-| `UnknownRetryError`            | `RetryException`      |      да      |
-| `TimedDecoratorException`      | `DecoratorException`  |     нет      |
+### Компоненты (`components`)
 
-### filters
+| Класс                                | Родитель              |
+| ------------------------------------ | --------------------- |
+| `ComponentException`                 | `TurboPrintException` |
+| `InterfaceMethodNotImplementedError` | `ComponentException`  |
+| `InvalidFilterModeError`             | `ComponentException`  |
+| `InvalidRateLimitError`              | `ComponentException`  |
+| `SamplingRateError`                  | `ComponentException`  |
 
-| Класс                          | Родитель                   | Используется |
-| ------------------------------ | -------------------------- | :----------: |
-| `FilterException`              | `TurboPrintException`      |     нет      |
-| `NameFilterException`          | `FilterException`          |     нет      |
-| `InvalidFilterModeError`       | `NameFilterException`      |      да      |
-| `RateLimitFilterException`     | `FilterException`          |     нет      |
-| `InvalidRateLimitError`        | `RateLimitFilterException` |      да      |
-| `CallbackFilterException`      | `FilterException`          |     нет      |
-| `CompositeFilterException`     | `FilterException`          |     нет      |
-| `ContextFilterException`       | `FilterException`          |     нет      |
-| `CooldownFilterException`      | `FilterException`          |     нет      |
-| `DeduplicationFilterException` | `FilterException`          |     нет      |
-| `ExceptionFilterException`     | `FilterException`          |     нет      |
+### Состояние (`state`)
 
-### formatters
+| Класс                 | Родитель              |
+| --------------------- | --------------------- |
+| `StateException`      | `TurboPrintException` |
+| `ItemNotFoundError`   | `StateException`      |
+| `TemporaryMixinError` | `StateException`      |
 
-| Класс                      | Родитель              | Используется |
-| -------------------------- | --------------------- | :----------: |
-| `FormatterException`       | `TurboPrintException` |     нет      |
-| `JsonFormatterException`   | `FormatterException`  |     нет      |
-| `PlainFormatterException`  | `FormatterException`  |     нет      |
-| `RegexFormatterException`  | `FormatterException`  |     нет      |
-| `SimpleFormatterException` | `FormatterException`  |     нет      |
+### Декораторы (`decorators`)
 
-### handlers
+| Класс                     | Родитель                  |
+| ------------------------- | ------------------------- |
+| `DecoratorException`      | `TurboPrintException`     |
+| `RetryDecoratorException` | `DecoratorException`      |
+| `RetryLimitExceededError` | `RetryDecoratorException` |
+| `UnknownRetryError`       | `RetryDecoratorException` |
 
-| Класс                                      | Родитель                       | Используется |
-| ------------------------------------------ | ------------------------------ | :----------: |
-| `HandlerException`                         | `TurboPrintException`          |     нет      |
-| `CloseException`                           | `HandlerException`             |      да      |
-| `QueueHandlerException`                    | `HandlerException`             |     нет      |
-| `QueueHandlerClosedError`                  | `QueueHandlerException`        |     нет      |
-| `SamplingHandlerException`                 | `HandlerException`             |     нет      |
-| `SamplingRateError`                        | `SamplingHandlerException`     |      да      |
-| `BufferedStreamHandlerException`           | `StreamHandlerException`       |     нет      |
-| `CallbackHandlerException`                 | `HandlerException`             |     нет      |
-| `FileHandlerException`                     | `HandlerException`             |     нет      |
-| `FileClosedError`                          | `FileHandlerException`         |      да      |
-| `FileHandlerConfigError`                   | `FileHandlerException`         |      да      |
-| `InvalidSeparatorError`                    | `FileHandlerConfigError`       |      да      |
-| `InvalidFlushIntervalError`                | `FileHandlerConfigError`       |      да      |
-| `FileOpenError`                            | `FileHandlerException`         |      да      |
-| `FileWriteError`                           | `FileHandlerException`         |      да      |
-| `NullHandlerException`                     | `HandlerException`             |     нет      |
-| `RotatingFileHandlerException`             | `HandlerException`             |     нет      |
-| `InvalidWhenValueRotatingFileHandlerError` | `RotatingFileHandlerException` |      да      |
-| `RoutedHandlerException`                   | `HandlerException`             |     нет      |
-| `StreamHandlerException`                   | `HandlerException`             |     нет      |
-| `InvalidStreamError`                       | `StreamHandlerException`       |      да      |
-| `InvalidBufferSizeError`                   | `StreamHandlerException`       |      да      |
-| `InvalidStreamFlushIntervalError`          | `StreamHandlerException`       |      да      |
-| `TimedRotatingFileHandlerException`        | `RotatingFileHandlerException` |     нет      |
+### Проверка значений (`validation`)
 
-### integrations
-
-| Класс                         | Родитель               | Используется |
-| ----------------------------- | ---------------------- | :----------: |
-| `IntegrationException`        | `TurboPrintException`  |     нет      |
-| `LoggingIntegrationException` | `IntegrationException` |     нет      |
-
-### interfaces
-
-| Класс                                | Родитель              | Используется |
-| ------------------------------------ | --------------------- | :----------: |
-| `InterfaceException`                 | `TurboPrintException` |     нет      |
-| `InterfaceMethodNotImplementedError` | `InterfaceException`  |      да      |
-
-### managers
-
-| Класс                            | Родитель                 | Используется |
-| -------------------------------- | ------------------------ | :----------: |
-| `ManagerException`               | `TurboPrintException`    |     нет      |
-| `ItemNotFoundError`              | `ManagerException`       |      да      |
-| `TemporaryMixinError`            | `ManagerException`       |      да      |
-| `CollectionsException`           | `ManagerException`       |     нет      |
-| `ConfigManagerException`         | `ManagerException`       |     нет      |
-| `ConfigParserError`              | `ConfigManagerException` |      да      |
-| `ConfigSpecError`                | `ConfigManagerException` |      да      |
-| `ConfigReloadError`              | `ConfigManagerException` |     нет      |
-| `ConfigWatchAlreadyRunningError` | `ConfigReloadError`      |     нет      |
-| `ContextManagerException`        | `ManagerException`       |     нет      |
-| `FiltersManagerException`        | `ManagerException`       |     нет      |
-| `FlagsManagerException`          | `ManagerException`       |     нет      |
-| `FormatterManagerException`      | `ManagerException`       |     нет      |
-| `HandlersManagerException`       | `ManagerException`       |     нет      |
-| `LevelManagerException`          | `ManagerException`       |     нет      |
-| `LocaleManagerException`         | `ManagerException`       |     нет      |
-| `MetricsException`               | `ManagerException`       |     нет      |
-| `NegativeMetricsCountError`      | `MetricsException`       |     нет      |
-| `ProcessorsManagerException`     | `ManagerException`       |     нет      |
-| `StatusManagerException`         | `ManagerException`       |     нет      |
-| `TagsManagerException`           | `ManagerException`       |     нет      |
-
-### processors
-
-| Класс                              | Родитель              | Используется |
-| ---------------------------------- | --------------------- | :----------: |
-| `ProcessorException`               | `TurboPrintException` |     нет      |
-| `CallbackProcessorException`       | `ProcessorException`  |     нет      |
-| `FieldsProcessorException`         | `ProcessorException`  |     нет      |
-| `MessageContextProcessorException` | `ProcessorException`  |     нет      |
-| `SecurityProcessorException`       | `ProcessorException`  |     нет      |
-
-### translate
-
-| Класс                    | Родитель              | Используется |
-| ------------------------ | --------------------- | :----------: |
-| `TranslateException`     | `TurboPrintException` |     нет      |
-| `TranslateLanguageError` | `TranslateException`  |      да      |
-| `TranslateKeyError`      | `TranslateException`  |      да      |
-
-### utils
-
-| Класс                       | Родитель              | Используется |
-| --------------------------- | --------------------- | :----------: |
-| `UtilsException`            | `TurboPrintException` |     нет      |
-| `NormalizerException`       | `UtilsException`      |      да      |
-| `InvalidContainerNameError` | `NormalizerException` |      да      |
-| `InvalidContextKeyError`    | `NormalizerException` |      да      |
-| `InvalidFlagKeyError`       | `NormalizerException` |      да      |
-| `InvalidLevelNameError`     | `NormalizerException` |      да      |
-| `InvalidLoggerNameError`    | `NormalizerException` |      да      |
-| `ReservedUtilsException`    | `UtilsException`      |     нет      |
-| `StdUtilsException`         | `UtilsException`      |     нет      |
+| Класс                       | Родитель               |
+| --------------------------- | ---------------------- |
+| `ValidationException`       | `TurboPrintException`  |
+| `InvalidNameException`      | `ValidationException`  |
+| `InvalidContainerNameError` | `InvalidNameException` |
+| `InvalidContextKeyError`    | `InvalidNameException` |
+| `InvalidFlagKeyError`       | `InvalidNameException` |
+| `InvalidLevelNameError`     | `InvalidNameException` |
+| `InvalidLoggerNameError`    | `InvalidNameException` |
+| `TranslationException`      | `ValidationException`  |
+| `UnsupportedLanguageError`  | `TranslationException` |
+| `TranslationKeyError`       | `TranslationException` |

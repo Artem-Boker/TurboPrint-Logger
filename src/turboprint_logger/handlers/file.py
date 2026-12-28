@@ -7,10 +7,10 @@ from typing import IO
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.exceptions.handlers import (
-    CloseException,
     FileClosedError,
     FileOpenError,
     FileWriteError,
+    HandlerCloseError,
     InvalidFlushIntervalError,
     InvalidSeparatorError,
 )
@@ -140,7 +140,7 @@ class FileHandler(Handler):
                     self._file.close()
             except Exception as exc:
                 msg = t("handlers.file_close_failed", path=self.file_path, exc=exc)
-                raise CloseException(msg) from exc
+                raise HandlerCloseError(msg) from exc
             self._file = None
 
     def _write(self, record: Record) -> None:

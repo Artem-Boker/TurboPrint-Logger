@@ -4,7 +4,7 @@ __all__ = ("LibraryImportError", "TurboPrintException")
 
 
 class TurboPrintException(Exception):
-    """Base excepttion for all TurboPrint exceptions."""
+    """Base exception for all TurboPrint exceptions."""
 
 
 class LibraryImportError(TurboPrintException, ImportError):

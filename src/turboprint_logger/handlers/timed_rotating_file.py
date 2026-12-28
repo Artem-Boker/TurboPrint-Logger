@@ -12,9 +12,7 @@ from typing import Literal
 
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
-from turboprint_logger.exceptions.handlers import (
-    InvalidWhenValueRotatingFileHandlerError,
-)
+from turboprint_logger.exceptions.handlers import InvalidWhenError
 from turboprint_logger.handlers.file import FileHandler
 from turboprint_logger.interfaces import Filter, Formatter
 from turboprint_logger.translate import t
@@ -81,7 +79,7 @@ class TimedRotatingFileHandler(FileHandler):
         key = self.when.strip().upper()
         if key not in multipliers:
             msg = t("handlers.invalid_when", when=self.when)
-            raise InvalidWhenValueRotatingFileHandlerError(msg)
+            raise InvalidWhenError(msg)
         return multipliers[key] * self.interval
 
     def _compute_rollover(self, since: float | None = None) -> float:

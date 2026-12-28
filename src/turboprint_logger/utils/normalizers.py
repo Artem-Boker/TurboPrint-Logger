@@ -3,13 +3,13 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable
 
-from turboprint_logger.exceptions.utils import (
+from turboprint_logger.exceptions.validation import (
     InvalidContainerNameError,
     InvalidContextKeyError,
     InvalidFlagKeyError,
     InvalidLevelNameError,
     InvalidLoggerNameError,
-    NormalizerException,
+    InvalidNameException,
 )
 from turboprint_logger.translate import t
 
@@ -39,7 +39,7 @@ _BAD_DOUBLE = re.compile(r"[_.-]{2,}", re.IGNORECASE)
 
 def _normalize(  # ruff: ignore[too-many-parameters]
     error_message: str,
-    exception_type: type[NormalizerException],
+    exception_type: type[InvalidNameException],
     reserved: Iterable[str],
     name: str,
     pattern: re.Pattern,

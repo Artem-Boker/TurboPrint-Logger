@@ -35,7 +35,7 @@ root
 
 ```python
 from turboprint_logger import get_logger
-from turboprint_logger.exceptions.utils import InvalidLoggerNameError
+from turboprint_logger.exceptions.validation import InvalidLoggerNameError
 
 print(get_logger("  Shop.Cart  ").name)   # пробелы убраны, буквы строчные
 

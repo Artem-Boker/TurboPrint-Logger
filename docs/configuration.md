@@ -207,7 +207,7 @@ get_logger("app").info("шаблон из словаря")
 
 ```python
 from turboprint_logger import ConfigManager
-from turboprint_logger.exceptions.managers import ConfigParserError, ConfigSpecError
+from turboprint_logger.exceptions.config import ConfigParserError, ConfigSpecError
 
 manager = ConfigManager()
 try:

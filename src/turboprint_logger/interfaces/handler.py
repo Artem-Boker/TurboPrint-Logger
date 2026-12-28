@@ -7,7 +7,7 @@ from weakref import WeakSet
 
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
-from turboprint_logger.exceptions.interfaces import InterfaceMethodNotImplementedError
+from turboprint_logger.exceptions.components import InterfaceMethodNotImplementedError
 from turboprint_logger.interfaces import Filter, Formatter
 from turboprint_logger.translate import t
 

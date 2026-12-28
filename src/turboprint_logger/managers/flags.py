@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import RLock
 
-from turboprint_logger.exceptions.managers import ItemNotFoundError
+from turboprint_logger.exceptions.state import ItemNotFoundError
 from turboprint_logger.managers._mixins import TemporaryMixin
 from turboprint_logger.translate import t
 from turboprint_logger.utils.normalizers import normalize_flag_key

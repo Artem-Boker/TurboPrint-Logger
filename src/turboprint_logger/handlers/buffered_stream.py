@@ -7,7 +7,7 @@ from typing import TextIO
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.exceptions.handlers import (
-    CloseException,
+    HandlerCloseError,
     InvalidBufferSizeError,
     InvalidStreamError,
     InvalidStreamFlushIntervalError,
@@ -116,6 +116,6 @@ class BufferedStreamHandler(Handler):
                         self._timer.join(timeout=1.0)
             except Exception as exc:
                 msg = t("handlers.stream_close_failed", exc=exc)
-                raise CloseException(msg) from exc
+                raise HandlerCloseError(msg) from exc
             self._timer = None
             self.flush()

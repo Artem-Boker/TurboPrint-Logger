@@ -7,8 +7,10 @@ from typing import TYPE_CHECKING, ClassVar
 
 from turboprint_logger.core.config import Config
 from turboprint_logger.core.levels import Level, LevelType
-from turboprint_logger.exceptions.core import ContainerInstantiationError
-from turboprint_logger.exceptions.core.container import ContainerAlreadyExistsError
+from turboprint_logger.exceptions.core import (
+    ContainerAlreadyExistsError,
+    ContainerInstantiationError,
+)
 from turboprint_logger.formatters import SimpleFormatter
 from turboprint_logger.handlers.stream import StreamHandler
 from turboprint_logger.managers.collections import DefaultManager, GlobalManager
