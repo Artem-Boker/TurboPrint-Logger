@@ -10,7 +10,7 @@ class LevelManager(ItemMixin[LevelType]):
     default = Level.NOTSET
 
     def passed_level(self, item: LevelType) -> bool:
-        with self._lock:
-            return self._item.passed_level(  # pyright: ignore[reportAttributeAccessIssue]
-                item
-            )
+        # reading one reference is atomic, no lock needed
+        return self._item.passed_level(  # pyright: ignore[reportAttributeAccessIssue]
+            item
+        )

@@ -268,6 +268,9 @@ Traceback (most recent call last):
 ZeroDivisionError: division by zero
 ```
 
+Текст traceback строится при первом форматировании и хранится в записи, поэтому
+заметки, добавленные позже через `add_note()`, в вывод не попадут.
+
 Убрать его: `SimpleFormatter(show_traceback=False)`, а для JSON, YAML и HTML —
 `exclude=["exception_info"]`.
 

@@ -68,6 +68,7 @@ cli
 
 exceptions
 known-issues
+performance
 development
 changelog
 ```

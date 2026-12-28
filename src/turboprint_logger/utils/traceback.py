@@ -16,8 +16,13 @@ def apply_maskers(record: Record, text: str) -> str:
 def format_traceback(record: Record) -> str | None:
     if record.exception_info[0] is None:
         return None
-    text = "".join(format_exception(*record.exception_info)).rstrip()
-    return apply_maskers(record, text)
+    info, maskers = record.exception_info, record._maskers
+    cached = record._trace
+    if cached and cached[0] is info and cached[1] is maskers:
+        return cached[2]
+    text = apply_maskers(record, "".join(format_exception(*info)).rstrip())
+    object.__setattr__(record, "_trace", (info, maskers, text))  # ruff: ignore[unnecessary-dunder-call]
+    return text
 
 
 def with_traceback(record: Record, text: str) -> str:

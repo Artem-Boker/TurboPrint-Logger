@@ -56,7 +56,10 @@ class StructuredFormatter(Formatter):
         seen: frozenset[int] = frozenset(),
     ) -> Any:  # ruff: ignore[any-type]
         """Convert a value to plain types understood by JSON and YAML."""
-        if obj is None or isinstance(obj, bool):
+        kind = type(obj)
+        if kind is str or kind is int or kind is float or kind is bool or obj is None:
+            return obj
+        if isinstance(obj, bool):
             return obj
         if isinstance(obj, str):
             return f"{obj}"  # drop str subclass
@@ -66,7 +69,7 @@ class StructuredFormatter(Formatter):
             return float(obj)
         if isinstance(obj, (datetime, date, time)):
             return obj.isoformat()
-        if not isinstance(obj, (Mapping, list, tuple, set, frozenset)):
+        if not isinstance(obj, (dict, list, tuple, set, frozenset, Mapping)):
             return str(obj)
         if id(obj) in seen:
             return "<recursion>"

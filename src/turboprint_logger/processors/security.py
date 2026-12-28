@@ -50,6 +50,9 @@ class SecurityProcessor(Processor):
         self.mask_char = mask_char
 
     def _mask_process(self, item: Any) -> Any:  # ruff: ignore[any-type]
+        kind = type(item)
+        if kind is str or kind is int or kind is float or kind is bool or item is None:
+            return item
         if isinstance(item, tuple) and hasattr(item, "_make"):  # namedtuple
             return item._make(self._mask_process(i) for i in item)
         if isinstance(item, (list, tuple, set, frozenset)):

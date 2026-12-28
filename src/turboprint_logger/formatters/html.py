@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from functools import lru_cache
 from typing import Literal
 
 from markupsafe import escape
@@ -10,6 +11,8 @@ from turboprint_logger.formatters.json import JSONFormatter
 from turboprint_logger.formatters.structured import StructuredFormatter
 
 __all__ = ("HTMLFormatter",)
+
+_escape_key = lru_cache(maxsize=256)(lambda key: str(escape(key)))
 
 
 class HTMLFormatter(StructuredFormatter):
@@ -49,4 +52,4 @@ class HTMLFormatter(StructuredFormatter):
             if isinstance(value, Mapping):
                 value = dict(value)
             cell = str(escape(str(value)))
-        return f"<tr><th>{escape(key)!s}</th><td>{cell}</td></tr>"
+        return f"<tr><th>{_escape_key(key)}</th><td>{cell}</td></tr>"

@@ -53,8 +53,10 @@ _GETTERS: dict[str, _Getter] = {
 
 class SimpleFormatter(Formatter):
     __slots__ = (
+        "_compiled_for",
         "_fields",
         "_parsed",
+        "_parts",
         "colored",
         "date_format",
         "show_traceback",
@@ -74,6 +76,8 @@ class SimpleFormatter(Formatter):
         self.show_traceback = show_traceback
         self.template = Template(template)
         self._parsed: Template | None = None
+        self._compiled_for: Template | None = None
+        self._parts: tuple[tuple[str | None, str], ...] = ()
         self._fields: tuple[tuple[str, _Getter], ...] = ()
         self.date_format = date_format
         self.time_format = time_format
@@ -90,11 +94,28 @@ class SimpleFormatter(Formatter):
             self._parsed = template
         return template, self._fields
 
+    def _compile(self, template: Template) -> None:
+        source, position = template.template, 0
+        parts: list[tuple[str | None, str]] = []
+        for match in template.pattern.finditer(source):
+            parts.append((None, source[position : match.start()]))
+            name = match["named"] or match["braced"]
+            text = template.delimiter if match["escaped"] is not None else match[0]
+            parts.append((name, text))
+            position = match.end()
+        parts.append((None, source[position:]))
+        self._parts = tuple(p for p in parts if p != (None, ""))
+        self._compiled_for = template
+
     def format(self, record: Record) -> str:
         template, fields = self._template_fields()
-        output = template.safe_substitute({
-            name: getter(self, record) for name, getter in fields
-        })
+        if template is not self._compiled_for:
+            self._compile(template)
+        values = {name: getter(self, record) for name, getter in fields}
+        output = "".join(
+            text if name is None else str(values[name]) if name in values else text
+            for name, text in self._parts
+        )
         if self.show_traceback:
             output = with_traceback(record, output)
 

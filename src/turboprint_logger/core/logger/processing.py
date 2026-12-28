@@ -109,9 +109,11 @@ class LoggerProcessing:
         glob_manager = self._logger_state.container.globals
         glob_status = glob_manager.status
 
+        chain = None
         processors = list(glob_manager.processors.get())
         if glob_manager.propagate:
-            for logger in self._get_logger_chain():
+            chain = self._get_logger_chain()
+            for logger in chain:
                 processors.extend(logger.processors.get())
         else:
             processors.extend(self._logger.processors.get())
@@ -140,7 +142,7 @@ class LoggerProcessing:
             return None
         # 3. propagation filters
         if glob_status.filters:
-            for logger in self._get_logger_chain():
+            for logger in chain or self._get_logger_chain():
                 filters = logger.filters.get()
                 if (
                     filters

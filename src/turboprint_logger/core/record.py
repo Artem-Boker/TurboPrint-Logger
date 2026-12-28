@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 __all__ = ("Record",)
 
 _HOSTNAME = gethostname()
+_FIELD_NAMES: tuple[str, ...] | None = None
 type ExcInfo = (
     tuple[type[BaseException], BaseException, TracebackType] | tuple[None, None, None]
 )
@@ -55,6 +56,10 @@ class Record:
     exception_info: ExcInfo = field(default=(None, None, None))
     _maskers: tuple[Callable[[str], str], ...] = field(default=())
     _record_mode: Literal["readonly", "mutable"] = field(default="readonly")
+
+    _trace: tuple[ExcInfo, tuple, str] | None = field(
+        default=None, init=False, repr=False, compare=False
+    )
 
     def __init__(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
         self,
@@ -98,6 +103,7 @@ class Record:
         init(self, "exception_info", exception_info)
         init(self, "_maskers", _maskers)
         init(self, "_record_mode", _record_mode)
+        init(self, "_trace", None)
 
     @property
     def enabled_flags(self) -> set[str]:
@@ -136,11 +142,10 @@ class Record:
         return duplicate
 
     def to_dict(self) -> dict[str, Any]:
-        data = {}
-        for f in fields(self):
-            value = getattr(self, f.name)
-            data[f.name] = value
-        return data
+        global _FIELD_NAMES  # ruff: ignore[global-statement]
+        if _FIELD_NAMES is None:
+            _FIELD_NAMES = tuple(f.name for f in fields(self) if f.name != "_trace")
+        return {name: getattr(self, name) for name in _FIELD_NAMES}
 
     def __setattr__(self, name: str, value: object) -> None:
         if name == "_record_mode":
