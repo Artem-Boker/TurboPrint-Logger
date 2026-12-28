@@ -7,8 +7,8 @@
 библиотека сама добавляет время, важность сообщения, цвет и отправляет его на
 экран или в файл.
 
-- Версия **0.5.2**, Python **3.12+**, лицензия MIT
-- Репозиторий: <https://github.com/Artem-Boker/TurboPrint-Logger>
+* Версия **0.5.2**, Python **3.12+**, лицензия MIT
+* Репозиторий: <https://github.com/Artem-Boker/TurboPrint-Logger>
 
 ## Установка
 

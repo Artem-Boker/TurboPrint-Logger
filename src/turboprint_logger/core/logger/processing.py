@@ -129,7 +129,7 @@ class LoggerProcessing:
                 }
                 record, _ = self._apply_start_processors(record, final.values())
         record._lock()
-        # 2. global filters: статусы проверяются, только если фильтры есть
+        # 2. global filters
         filters = glob_manager.filters.get()
         if (
             filters

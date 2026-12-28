@@ -5,9 +5,9 @@
 
 Все четыре декоратора:
 
-- работают с обычными и `async`-функциями;
-- пишутся **со скобками**;
-- принимают `logger` — имя или объект `Logger`; без него используется `root`.
+* работают с обычными и `async`-функциями;
+* пишутся **со скобками**;
+* принимают `logger` — имя или объект `Logger`; без него используется `root`.
 
 Поля `file` и `function` в записи указывают на место, **откуда вызвали** функцию.
 
@@ -39,15 +39,15 @@ print(build())
 
 ## event: вход, выход и ошибки
 
-| Параметр        | По умолчанию                                           |
+| Параметр | По умолчанию |
 | --------------- | ------------------------------------------------------ |
-| `level`         | `Level.EVENT`                                          |
-| `error_level`   | `Level.ERROR`                                          |
-| `arg_parser`    | `repr` — как показывать аргументы                      |
-| `entry_message` | `Calling ${function}(${args})`                         |
-| `exit_message`  | `${function} returned ${result} in ${duration}s`       |
-| `exc_message`   | `${function} raised ${exception} in ${duration}s`      |
-| прочие имена    | попадают в контекст (кроме `level`, `message`, `tags`) |
+| `level` | `Level.EVENT` |
+| `error_level` | `Level.ERROR` |
+| `arg_parser` | `repr` — как показывать аргументы |
+| `entry_message` | `Calling ${function}(${args})` |
+| `exit_message` | `${function} returned ${result} in ${duration}s` |
+| `exc_message` | `${function} raised ${exception} in ${duration}s` |
+| прочие имена | попадают в контекст (кроме `level`, `message`, `tags`) |
 
 ```python
 from turboprint_logger.decorators import event
@@ -85,15 +85,15 @@ except ZeroDivisionError:
 
 Полезен для сети и других «капризных» операций.
 
-| Параметр                           | По умолчанию   | Значение                      |
+| Параметр | По умолчанию | Значение |
 | ---------------------------------- | -------------- | ----------------------------- |
-| `max_attempts`                     | `3`            | всего попыток                 |
-| `delay`                            | `1.0`          | пауза после первой неудачи, с |
-| `backoff`                          | `2.0`          | во сколько раз растёт пауза   |
-| `exceptions`                       | `(Exception,)` | при каких ошибках повторять   |
-| `warning_level`, `warning_message` | `WARNING`      | неудачная попытка             |
-| `success_level`, `success_message` | `SUCCESS`      | успех после повторов          |
-| `error_level`, `error_message`     | `ERROR`        | все попытки провалены         |
+| `max_attempts` | `3` | всего попыток |
+| `delay` | `1.0` | пауза после первой неудачи, с |
+| `backoff` | `2.0` | во сколько раз растёт пауза |
+| `exceptions` | `(Exception,)` | при каких ошибках повторять |
+| `warning_level`, `warning_message` | `WARNING` | неудачная попытка |
+| `success_level`, `success_message` | `SUCCESS` | успех после повторов |
+| `error_level`, `error_message` | `ERROR` | все попытки провалены |
 
 ```python
 from turboprint_logger.decorators import retry

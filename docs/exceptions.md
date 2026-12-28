@@ -3,8 +3,8 @@
 **Исключение** — это сообщение Python об ошибке. Все исключения библиотеки
 наследуются от `TurboPrintException`, поэтому их можно поймать одним `except`.
 
-- Ошибки **настройки** (неверное имя, параметр, конфиг) выбрасываются сразу.
-- Ошибки **во время обработки записи** программу не останавливают, а выводятся в
+* Ошибки **настройки** (неверное имя, параметр, конфиг) выбрасываются сразу.
+* Ошибки **во время обработки записи** программу не останавливают, а выводятся в
   `stderr`.
 
 ```python
@@ -414,7 +414,7 @@ InvalidFilterModeError
 
 `ConfigParserError` — файл не удалось прочитать, `ConfigSpecError` — в нём неверное
 значение. Общий родитель — `ConfigException`. Подробнее — в
-[конфигурации](configuration.md#ошибки).
+[конфигурации](configuration.md#%D0%BE%D1%88%D0%B8%D0%B1%D0%BA%D0%B8).
 
 ```python
 from turboprint_logger import ConfigManager
@@ -523,103 +523,103 @@ except LibraryImportError:
 
 ### Основа (`base`)
 
-| Класс                 | Родитель                           |
+| Класс | Родитель |
 | --------------------- | ---------------------------------- |
-| `TurboPrintException` | `Exception`                        |
-| `LibraryImportError`  | `TurboPrintException, ImportError` |
+| `TurboPrintException` | `Exception` |
+| `LibraryImportError` | `TurboPrintException, ImportError` |
 
 ### Ядро (`core`)
 
-| Класс                          | Родитель              |
+| Класс | Родитель |
 | ------------------------------ | --------------------- |
-| `CoreException`                | `TurboPrintException` |
-| `ContainerException`           | `CoreException`       |
-| `ContainerInstantiationError`  | `ContainerException`  |
-| `ContainerAlreadyExistsError`  | `ContainerException`  |
-| `LoggerException`              | `CoreException`       |
-| `LoggerInstantiationError`     | `LoggerException`     |
-| `LoggerAlreadyExistsError`     | `LoggerException`     |
-| `RecordMutationError`          | `CoreException`       |
-| `LevelException`               | `CoreException`       |
-| `InvalidLevelError`            | `LevelException`      |
-| `NegativeLevelError`           | `LevelException`      |
-| `InvalidLevelColorError`       | `LevelException`      |
-| `InvalidLevelEmojiError`       | `LevelException`      |
-| `LevelNameAlreadyExistsError`  | `LevelException`      |
-| `LevelValueAlreadyExistsError` | `LevelException`      |
-| `InvalidLevelTypeError`        | `LevelException`      |
-| `PluginException`              | `CoreException`       |
-| `PluginNotFoundError`          | `PluginException`     |
-| `PluginTypeError`              | `PluginException`     |
-| `PluginAlreadyRegisteredError` | `PluginException`     |
+| `CoreException` | `TurboPrintException` |
+| `ContainerException` | `CoreException` |
+| `ContainerInstantiationError` | `ContainerException` |
+| `ContainerAlreadyExistsError` | `ContainerException` |
+| `LoggerException` | `CoreException` |
+| `LoggerInstantiationError` | `LoggerException` |
+| `LoggerAlreadyExistsError` | `LoggerException` |
+| `RecordMutationError` | `CoreException` |
+| `LevelException` | `CoreException` |
+| `InvalidLevelError` | `LevelException` |
+| `NegativeLevelError` | `LevelException` |
+| `InvalidLevelColorError` | `LevelException` |
+| `InvalidLevelEmojiError` | `LevelException` |
+| `LevelNameAlreadyExistsError` | `LevelException` |
+| `LevelValueAlreadyExistsError` | `LevelException` |
+| `InvalidLevelTypeError` | `LevelException` |
+| `PluginException` | `CoreException` |
+| `PluginNotFoundError` | `PluginException` |
+| `PluginTypeError` | `PluginException` |
+| `PluginAlreadyRegisteredError` | `PluginException` |
 
 ### Конфигурация (`config`)
 
-| Класс               | Родитель              |
+| Класс | Родитель |
 | ------------------- | --------------------- |
-| `ConfigException`   | `TurboPrintException` |
-| `ConfigParserError` | `ConfigException`     |
-| `ConfigSpecError`   | `ConfigException`     |
+| `ConfigException` | `TurboPrintException` |
+| `ConfigParserError` | `ConfigException` |
+| `ConfigSpecError` | `ConfigException` |
 
 ### Обработчики (`handlers`)
 
-| Класс                             | Родитель                     |
+| Класс | Родитель |
 | --------------------------------- | ---------------------------- |
-| `HandlerException`                | `TurboPrintException`        |
-| `HandlerCloseError`               | `HandlerException`           |
-| `StreamHandlerException`          | `HandlerException`           |
-| `InvalidStreamError`              | `StreamHandlerException`     |
-| `InvalidBufferSizeError`          | `StreamHandlerException`     |
-| `InvalidStreamFlushIntervalError` | `StreamHandlerException`     |
-| `FileHandlerException`            | `HandlerException`           |
-| `FileOpenError`                   | `FileHandlerException`       |
-| `FileWriteError`                  | `FileHandlerException`       |
-| `FileClosedError`                 | `FileHandlerException`       |
-| `FileHandlerConfigException`      | `FileHandlerException`       |
-| `InvalidSeparatorError`           | `FileHandlerConfigException` |
-| `InvalidFlushIntervalError`       | `FileHandlerConfigException` |
-| `InvalidWhenError`                | `FileHandlerConfigException` |
-| `RotationLimitRequiredError`      | `FileHandlerConfigException` |
-| `InvalidRotationLimitError`       | `FileHandlerConfigException` |
+| `HandlerException` | `TurboPrintException` |
+| `HandlerCloseError` | `HandlerException` |
+| `StreamHandlerException` | `HandlerException` |
+| `InvalidStreamError` | `StreamHandlerException` |
+| `InvalidBufferSizeError` | `StreamHandlerException` |
+| `InvalidStreamFlushIntervalError` | `StreamHandlerException` |
+| `FileHandlerException` | `HandlerException` |
+| `FileOpenError` | `FileHandlerException` |
+| `FileWriteError` | `FileHandlerException` |
+| `FileClosedError` | `FileHandlerException` |
+| `FileHandlerConfigException` | `FileHandlerException` |
+| `InvalidSeparatorError` | `FileHandlerConfigException` |
+| `InvalidFlushIntervalError` | `FileHandlerConfigException` |
+| `InvalidWhenError` | `FileHandlerConfigException` |
+| `RotationLimitRequiredError` | `FileHandlerConfigException` |
+| `InvalidRotationLimitError` | `FileHandlerConfigException` |
 
 ### Компоненты (`components`)
 
-| Класс                                | Родитель              |
+| Класс | Родитель |
 | ------------------------------------ | --------------------- |
-| `ComponentException`                 | `TurboPrintException` |
-| `InterfaceMethodNotImplementedError` | `ComponentException`  |
-| `InvalidFilterModeError`             | `ComponentException`  |
-| `InvalidRateLimitError`              | `ComponentException`  |
-| `SamplingRateError`                  | `ComponentException`  |
+| `ComponentException` | `TurboPrintException` |
+| `InterfaceMethodNotImplementedError` | `ComponentException` |
+| `InvalidFilterModeError` | `ComponentException` |
+| `InvalidRateLimitError` | `ComponentException` |
+| `SamplingRateError` | `ComponentException` |
 
 ### Состояние (`state`)
 
-| Класс                 | Родитель              |
+| Класс | Родитель |
 | --------------------- | --------------------- |
-| `StateException`      | `TurboPrintException` |
-| `ItemNotFoundError`   | `StateException`      |
-| `TemporaryMixinError` | `StateException`      |
+| `StateException` | `TurboPrintException` |
+| `ItemNotFoundError` | `StateException` |
+| `TemporaryMixinError` | `StateException` |
 
 ### Декораторы (`decorators`)
 
-| Класс                     | Родитель                  |
+| Класс | Родитель |
 | ------------------------- | ------------------------- |
-| `DecoratorException`      | `TurboPrintException`     |
-| `RetryDecoratorException` | `DecoratorException`      |
+| `DecoratorException` | `TurboPrintException` |
+| `RetryDecoratorException` | `DecoratorException` |
 | `RetryLimitExceededError` | `RetryDecoratorException` |
-| `UnknownRetryError`       | `RetryDecoratorException` |
+| `UnknownRetryError` | `RetryDecoratorException` |
 
 ### Проверка значений (`validation`)
 
-| Класс                       | Родитель               |
+| Класс | Родитель |
 | --------------------------- | ---------------------- |
-| `ValidationException`       | `TurboPrintException`  |
-| `InvalidNameException`      | `ValidationException`  |
+| `ValidationException` | `TurboPrintException` |
+| `InvalidNameException` | `ValidationException` |
 | `InvalidContainerNameError` | `InvalidNameException` |
-| `InvalidContextKeyError`    | `InvalidNameException` |
-| `InvalidFlagKeyError`       | `InvalidNameException` |
-| `InvalidLevelNameError`     | `InvalidNameException` |
-| `InvalidLoggerNameError`    | `InvalidNameException` |
-| `TranslationException`      | `ValidationException`  |
-| `UnsupportedLanguageError`  | `TranslationException` |
-| `TranslationKeyError`       | `TranslationException` |
+| `InvalidContextKeyError` | `InvalidNameException` |
+| `InvalidFlagKeyError` | `InvalidNameException` |
+| `InvalidLevelNameError` | `InvalidNameException` |
+| `InvalidLoggerNameError` | `InvalidNameException` |
+| `TranslationException` | `ValidationException` |
+| `UnsupportedLanguageError` | `TranslationException` |
+| `TranslationKeyError` | `TranslationException` |

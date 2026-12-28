@@ -8,14 +8,14 @@ pip install "TurboPrint-Logger[cli]"
 
 `turboprint`, `tp` и `python -m turboprint_logger` — одно и то же.
 
-| Команда              | Что делает               |
+| Команда | Что делает |
 | -------------------- | ------------------------ |
-| `tp --help`          | список команд            |
-| `tp version`         | версии библиотеки и CLI  |
-| `tp demo levels`     | таблица уровней          |
+| `tp --help` | список команд |
+| `tp version` | версии библиотеки и CLI |
+| `tp demo levels` | таблица уровней |
 | `tp demo processing` | порядок обработки записи |
-| `tp watch`           | зависимости пакета       |
-| `tp config …`        | пока не реализовано      |
+| `tp watch` | зависимости пакета |
+| `tp config …` | пока не реализовано |
 
 `--help` есть у каждой команды.
 

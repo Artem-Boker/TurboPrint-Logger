@@ -78,7 +78,7 @@ class Record:
         _maskers: tuple[Callable[[str], str], ...] = (),
         _record_mode: Literal["readonly", "mutable"] = "readonly",
     ) -> None:
-        init = object.__setattr__  # bypass the checks in self.__setattr__
+        init = object.__setattr__
         init(self, "message", message)
         init(self, "level", level)
         init(self, "logger", logger)

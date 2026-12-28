@@ -37,11 +37,12 @@ class LoggerLevelMixin(LoggerState):
         exception_info: ExcInfo | None = None,
     ) -> Record | None:
         level = resolve_level(level)
-        if not self._managers_state.status.logger.get():
+        global_state = self._logger_state.container.globals
+        if not global_state.status.logger or not self._managers_state.status.logger:
             return None
-        if not self._managers_state.level.passed_level(level):
-            return None
-        if not self._logger_state.container.globals.level.passed_level(level):
+        logger_level = self._managers_state.level
+        global_level = global_state.level
+        if not global_level.passed_level(level) or not logger_level.passed_level(level):
             return None
 
         record = self._processing.build_record(

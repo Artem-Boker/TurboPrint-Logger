@@ -32,7 +32,7 @@ True
 ```
 
 Каждый вызов `install_adapter` добавляет ещё один обработчик, и счёт удваивается.
-Недопустимое имя `logging`-логгера приводится к [допустимому](loggers.md#имена)
+Недопустимое имя `logging`-логгера приводится к [допустимому](loggers.md#%D0%B8%D0%BC%D0%B5%D0%BD%D0%B0)
 (`__main__` → `main`). Прочие ошибки адаптера передаются в `handleError`.
 
 ### Настоящая пересылка сообщений
@@ -77,10 +77,10 @@ logging.getLogger("lib").warning("переслано")
 [конфигурация из файла](configuration.md) создаёт компоненты. Встроенные классы уже
 зарегистрированы.
 
-| Зарегистрировать     | Получить        |
+| Зарегистрировать | Получить |
 | -------------------- | --------------- |
-| `register_handler`   | `get_handler`   |
-| `register_filter`    | `get_filter`    |
+| `register_handler` | `get_handler` |
+| `register_filter` | `get_filter` |
 | `register_formatter` | `get_formatter` |
 | `register_processor` | `get_processor` |
 

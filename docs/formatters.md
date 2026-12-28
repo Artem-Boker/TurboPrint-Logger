@@ -1,18 +1,18 @@
 # Форматтеры
 
-**Форматтер** превращает запись в строку, то есть отвечает за _внешний вид_. Его
+**Форматтер** превращает запись в строку, то есть отвечает за *внешний вид*. Его
 задают обработчику (`formatter=...`) или логгеру (`log.formatter.set(...)`) — тогда
 им пользуются обработчики без своего.
 
-| Класс               | Что получится                               |
+| Класс | Что получится |
 | ------------------- | ------------------------------------------- |
-| `SimpleFormatter`   | строка по вашему шаблону                    |
-| `PlainFormatter`    | только текст сообщения                      |
-| `JSONFormatter`     | JSON                                        |
-| `YAMLFormatter`     | YAML                                        |
-| `HTMLFormatter`     | HTML                                        |
-| `RegexFormatter`    | текст после замены по регулярному выражению |
-| `CallbackFormatter` | то, что вернёт ваша функция                 |
+| `SimpleFormatter` | строка по вашему шаблону |
+| `PlainFormatter` | только текст сообщения |
+| `JSONFormatter` | JSON |
+| `YAMLFormatter` | YAML |
+| `HTMLFormatter` | HTML |
+| `RegexFormatter` | текст после замены по регулярному выражению |
+| `CallbackFormatter` | то, что вернёт ваша функция |
 
 Форматтер можно вызвать и напрямую: `formatter.format(record)` — так удобно его
 пробовать.
@@ -26,15 +26,15 @@
 [${date} ${time}] ${logger_name} | ${level_name}: ${message}
 ```
 
-| Переменная                                                      | Значение           |
+| Переменная | Значение |
 | --------------------------------------------------------------- | ------------------ |
-| `${message}`                                                    | текст              |
-| `${level}`, `${level_name}`, `${level_value}`, `${level_emoji}` | уровень            |
-| `${logger}`, `${logger_name}`, `${logger_id}`                   | логгер             |
-| `${date}`, `${time}`, `${datetime}`                             | дата и время (UTC) |
-| `${context}`, `${tags}`, `${flags}`                             | данные записи      |
-| `${file}`, `${function}`, `${line}`                             | место вызова       |
-| `${sequence_id}`                                                | номер записи       |
+| `${message}` | текст |
+| `${level}`, `${level_name}`, `${level_value}`, `${level_emoji}` | уровень |
+| `${logger}`, `${logger_name}`, `${logger_id}` | логгер |
+| `${date}`, `${time}`, `${datetime}` | дата и время (UTC) |
+| `${context}`, `${tags}`, `${flags}` | данные записи |
+| `${file}`, `${function}`, `${line}` | место вызова |
+| `${sequence_id}` | номер записи |
 
 ```python
 from turboprint_logger import get_logger
@@ -88,12 +88,12 @@ print(PlainFormatter().format(record))
 
 Эти три выводят **поля записи** и принимают одинаковые параметры:
 
-| Параметр    | Значение                            |
+| Параметр | Значение |
 | ----------- | ----------------------------------- |
-| `include`   | оставить только эти поля            |
-| `exclude`   | убрать эти поля                     |
-| `rename`    | переименовать: `{"message": "msg"}` |
-| `sort_keys` | сортировать по имени                |
+| `include` | оставить только эти поля |
+| `exclude` | убрать эти поля |
+| `rename` | переименовать: `{"message": "msg"}` |
+| `sort_keys` | сортировать по имени |
 
 `include` и `exclude` используют исходные имена [полей записи](record.md).
 
@@ -161,11 +161,11 @@ print(HTMLFormatter("pre").format(record)[:5])
 
 Что нужно знать:
 
-- `context` и `flags` выводятся объектами; значения неизвестных типов — строками,
+* `context` и `flags` выводятся объектами; значения неизвестных типов — строками,
   а ссылка объекта на самого себя — как `<recursion>`;
-- `exception_info` — это `null` или объект с ключами `type`, `message`, `traceback`;
-- `level` выглядит как `ℹ️INFO[50]`;
-- `HTMLFormatter("pre")` не учитывает `include`, `exclude`, `rename`, `sort_keys`.
+* `exception_info` — это `null` или объект с ключами `type`, `message`, `traceback`;
+* `level` выглядит как `ℹ️INFO[50]`;
+* `HTMLFormatter("pre")` не учитывает `include`, `exclude`, `rename`, `sort_keys`.
 
 ## Если нужен JSON с настоящими объектами
 

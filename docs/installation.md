@@ -47,11 +47,11 @@ pip install "TurboPrint-Logger[cli]"
 
 Ставьте их только тогда, когда нужна соответствующая возможность.
 
-| Пакет                           | Что даёт                       | Что будет без него          |
+| Пакет | Что даёт | Что будет без него |
 | ------------------------------- | ------------------------------ | --------------------------- |
-| `PyYAML`                        | YAML-конфиги и `YAMLFormatter` | ошибка при обращении к YAML |
-| `cachetools`                    | `DeduplicationFilter`          | `LibraryImportError`        |
-| `orjson`, `msgspec` или `ujson` | более быстрый `JSONFormatter`  | работает стандартный `json` |
+| `PyYAML` | YAML-конфиги и `YAMLFormatter` | ошибка при обращении к YAML |
+| `cachetools` | `DeduplicationFilter` | `LibraryImportError` |
+| `orjson`, `msgspec` или `ujson` | более быстрый `JSONFormatter` | работает стандартный `json` |
 
 ```bash
 pip install pyyaml cachetools orjson
