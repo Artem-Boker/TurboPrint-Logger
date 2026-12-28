@@ -131,6 +131,10 @@ False
 | `exception(message)`  | ERROR + сведения о текущей ошибке |
 | `log(level, message)` | любой                             |
 
+`level` в `log()` — это `Level.INFO`, имя `"info"` (регистр не важен) или число `50`.
+Для неизвестного имени или числа будет `InvalidLevelError`, для другого типа —
+`InvalidLevelTypeError`, даже если логгер выключен.
+
 Все принимают по имени `tags`, `flags`, `context`; все, кроме `exception`, — ещё и
 `exception_info`. Возвращают [запись](record.md) или `None`, если сообщение не
 прошло.
@@ -149,6 +153,8 @@ log.warning("warning")
 log.error("error")
 log.critical("critical")
 log.log(Level.AUDIT, "audit")
+log.log("notice", "по имени")
+log.log(130, "по числу")
 
 try:
     int("abc")

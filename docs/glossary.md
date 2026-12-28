@@ -32,4 +32,4 @@ log.info("Привет")
 | Менеджер                | Часть логгера, хранящая что-то одно: `log.level`, `log.tags` | [loggers](loggers.md#менеджеры-логгера)           |
 | Контейнер (`Container`) | Отдельный «мир» логгеров со своими настройками               | [containers](containers.md)                       |
 | Декоратор               | Строка `@...` над функцией, добавляющая ей поведение         | [decorators](decorators.md)                       |
-| Traceback               | Отчёт Python о том, где произошла ошибка                     | [formatters](formatters.md#как-вывести-traceback) |
+| Traceback               | Отчёт Python о том, где произошла ошибка                     | [formatters](formatters.md#traceback)          |

@@ -11,6 +11,7 @@
   "file_closed": "Файл ${path} закрыт",
   "file_reopen_failed": "${exc_name}[${class_name}]: Не удалось повторно открыть ${path}: ${exc}",
   "rotation_limit_required": "${class_name} требует хотя бы один из параметров max_bytes или max_lines",
+  "invalid_rotation_limit": "${name} должен быть целым числом не меньше 1, получено: ${value}",
   "invalid_when": "Недопустимое значение when: ${when}",
   "handler_closed": "${class_name} закрыт, запись отброшена"
 }

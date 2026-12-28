@@ -5,6 +5,7 @@ from types import FrameType
 from typing import Any
 
 from turboprint_logger.core.levels import Level, LevelType
+from turboprint_logger.core.logger.introspection import resolve_level
 from turboprint_logger.core.logger.types import LoggerState
 from turboprint_logger.core.record import ExcInfo, Record
 
@@ -27,7 +28,7 @@ class LoggerLevelMixin(LoggerState):
 
     def log(  # ruff: ignore[too-many-parameters]
         self,
-        level: LevelType,
+        level: LevelType | str | int,
         message: str,
         *,
         tags: list[str] | None = None,
@@ -35,6 +36,7 @@ class LoggerLevelMixin(LoggerState):
         context: dict[str, Any] | None = None,
         exception_info: ExcInfo | None = None,
     ) -> Record | None:
+        level = resolve_level(level)
         if not self._managers_state.status.logger.get():
             return None
         if not self._managers_state.level.passed_level(level):

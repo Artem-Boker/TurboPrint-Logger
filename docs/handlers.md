@@ -180,7 +180,7 @@ print(Path("logs/app.log").read_text(encoding="utf-8"), end="")
 | -------------- | ------------ | ----------------------- |
 | `max_bytes`    | `None`       | предел размера          |
 | `max_lines`    | `None`       | предел числа строк      |
-| `backup_count` | `0`          | сколько архивов хранить |
+| `backup_count` | `1`          | сколько архивов хранить |
 | `compress`     | `True`       | сжимать архивы в `.gz`  |
 
 Обязателен хотя бы один из `max_bytes`, `max_lines`. Строки считаются по `separator`. Также есть `separator`,
@@ -213,11 +213,13 @@ print(sorted(path.name for path in Path("logs").iterdir()))
 `app.1…` — самый новый архив. Предел проверяется перед записью, поэтому файл может
 немного превысить `max_bytes`.
 
-> **Важно:** при `backup_count=0` заполненный файл просто **удаляется**.
+`max_bytes`, `max_lines` и `backup_count` — целые числа не меньше 1, иначе
+`InvalidRotationLimitError`. Многострочная запись (например, с traceback) считается
+за несколько строк.
 
 ## TimedRotatingFileHandler
 
-Начинает новый файл по времени. Параметры: `when`, `interval=1`, `backup_count=0`,
+Начинает новый файл по времени. Параметры: `when`, `interval=1`, `backup_count=1`,
 `compress=True`.
 
 | `when`               | Период                                     |
@@ -261,7 +263,7 @@ print(sorted(path.name for path in Path("logs").iterdir()))
 от времени его изменения до ближайшей границы периода, поэтому ротация переживает
 перезапуск (для `W` граница приходится на четверг, 00:00 UTC). Ротация происходит при
 очередной записи.
-Даты в именах архивов нет. `backup_count=0` тоже удаляет файл.
+Даты в именах архивов нет. `backup_count` должен быть не меньше 1.
 
 ## RoutedHandler
 

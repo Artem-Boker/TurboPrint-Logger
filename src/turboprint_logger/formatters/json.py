@@ -13,7 +13,10 @@ _ujson_dumps = try_import("ujson", "dumps")
 
 class JSONFormatter(StructuredFormatter):
     def format(self, record: Record) -> str:
-        data = self._build_dict(record)
+        data = {
+            key: self._default_serializer(value)
+            for key, value in self._build_dict(record).items()
+        }
         if _orjson:
             return _orjson.dumps(
                 data, default=self._default_serializer, option=0

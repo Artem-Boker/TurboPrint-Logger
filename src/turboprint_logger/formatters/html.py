@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import Literal
 
 from markupsafe import escape
@@ -32,10 +32,21 @@ class HTMLFormatter(StructuredFormatter):
     def format(self, record: Record) -> str:
         data = self._build_dict(record)
         if self.template == "table":
+            exception_key = self.rename.get("exception_info", "exception_info")
             rows = "".join(
-                f"<tr><th>{key}</th><td>{escape(str(value))!s}</td></tr>"
+                self._row(key, value, is_trace=key == exception_key)
                 for key, value in data.items()
             )
             return f"<table>{rows}</table>"
         data = JSONFormatter().format(record)
         return f"<pre>{escape(str(data))!s}</pre>"
+
+    @staticmethod
+    def _row(key: str, value: object, *, is_trace: bool) -> str:
+        if is_trace and isinstance(value, dict):
+            cell = f"<pre>{escape(value['traceback'])!s}</pre>"
+        else:
+            if isinstance(value, Mapping):
+                value = dict(value)
+            cell = str(escape(str(value)))
+        return f"<tr><th>{escape(key)!s}</th><td>{cell}</td></tr>"

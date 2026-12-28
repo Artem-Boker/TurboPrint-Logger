@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field, fields, replace
 from datetime import UTC, datetime
 from os import getpid
@@ -29,6 +30,7 @@ _MUTABLE_FIELDS: frozenset[str] = frozenset({
     "tags",
     "flags",
     "exception_info",
+    "_maskers",
 })
 
 
@@ -51,6 +53,7 @@ class Record:
     process_id: int = field(default_factory=getpid)
     thread_id: int = field(default_factory=get_ident)
     exception_info: ExcInfo = field(default=(None, None, None))
+    _maskers: tuple[Callable[[str], str], ...] = field(default=())
     _record_mode: Literal["readonly", "mutable"] = field(default="readonly")
 
     @property

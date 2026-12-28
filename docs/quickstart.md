@@ -120,11 +120,13 @@ except ZeroDivisionError:
 
 ```text
 [дата время] shop | ERROR: Не удалось посчитать скидку
+Traceback (most recent call last):
+ZeroDivisionError: division by zero
 ```
 
 `exception()` вызывают внутри `except`: сведения об ошибке сохраняются в записи.
-Стандартный формат **не печатает traceback** — как это сделать, показано в
-[форматтерах](formatters.md#как-вывести-traceback).
+Traceback печатается под сообщением, подробнее — в
+[форматтерах](formatters.md#traceback).
 
 ## Что дальше
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from re import IGNORECASE
+from re import IGNORECASE, Match
 from re import compile as re_compile
 from typing import Any
 
@@ -19,17 +19,30 @@ _DEFAULT_FIELD_PATTERNS = [
     r"secret$",
     r"token$",
 ]
+# Key, separator, value. The value is only looked ahead,
+# so that a nested pair like "url: password=..." is not skipped.
+_PAIR = re_compile(
+    r"""(?<![\w.-])(?P<key>[^\W\d][\w.-]*)(?=(?P<sep>["']?[ \t]*[:=][ \t]*"""
+    r"""(?:(?:Bearer|Basic|Token)[ \t]+)?)"""
+    r"""(?P<value>"[^"\n]*"|'[^'\n]*'|\$\{\w*\}|[^\s,;&"'<>()\[\]{}]+))""",
+    IGNORECASE,
+)
+_BEARER = re_compile(r"\bBearer[ \t]+(?=[\w~+/=-]*[\d.])([\w.~+/=-]{8,})", IGNORECASE)
+_URL_PASSWORD = re_compile(r"://[^/\s:@]*:([^/\s@]+)@")
 
 
 class SecurityProcessor(Processor):
-    __slots__ = ("_compiled_patterns", "mask_char")
+    __slots__ = ("_compiled_patterns", "mask_char", "mask_message")
     rerun_at_end = True
 
     def __init__(
         self,
         sensitive_patterns: list[str] | None = None,
         mask_char: str = "*",
+        *,
+        mask_message: bool = True,
     ) -> None:
+        self.mask_message = mask_message
         self._compiled_patterns = [
             re_compile(pattern.strip(), IGNORECASE)
             for pattern in sensitive_patterns or _DEFAULT_FIELD_PATTERNS
@@ -55,14 +68,36 @@ class SecurityProcessor(Processor):
             return masked
         return item
 
+    def _is_sensitive(self, key: str) -> bool:
+        variants = (key, key.replace("-", "_"))
+        return any(p.search(v) for p in self._compiled_patterns for v in variants)
+
+    def mask_text(self, text: str) -> str:
+        """Mask secrets written inside free text (message or traceback)."""
+        spans: list[tuple[int, int]] = []
+        match: Match[str]
+        for match in _PAIR.finditer(text):
+            if self._is_sensitive(match["key"]):
+                start, end = match.span("value")
+                if match["value"][0] in "\"'":
+                    start, end = start + 1, end - 1
+                spans.append((start, end))
+        for pattern in (_BEARER, _URL_PASSWORD):
+            spans.extend(m.span(1) for m in pattern.finditer(text))
+        chars = list(text)
+        for start, end in spans:
+            chars[start:end] = self.mask_char * (end - start)
+        return "".join(chars)
+
     def start(self, record: Record) -> Record:
         masked_context = self._mask_process(record.context)
         masked_tags = self._mask_process(record.tags)
 
-        masked_message = self._mask_process(record.message)
-
         record.context = masked_context
         record.tags = masked_tags
-        record.message = masked_message
+        if self.mask_message:
+            record.message = self.mask_text(record.message)
+            if self.mask_text not in record._maskers:
+                record._maskers = (*record._maskers, self.mask_text)
 
         return record

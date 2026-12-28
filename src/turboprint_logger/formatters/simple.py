@@ -9,6 +9,7 @@ from colorama import Style
 from turboprint_logger.core.levels import LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.interfaces import Formatter
+from turboprint_logger.utils.traceback import with_traceback
 
 if TYPE_CHECKING:
     from turboprint_logger.core.logger import Logger
@@ -38,7 +39,7 @@ class FormatDict(TypedDict):
 
 
 class SimpleFormatter(Formatter):
-    __slots__ = ("colored", "date_format", "template", "time_format")
+    __slots__ = ("colored", "date_format", "show_traceback", "template", "time_format")
 
     def __init__(
         self,
@@ -47,7 +48,9 @@ class SimpleFormatter(Formatter):
         time_format: str | None = None,
         *,
         colored: bool = False,
+        show_traceback: bool = True,
     ) -> None:
+        self.show_traceback = show_traceback
         self.template = Template(template)
         self.date_format = date_format
         self.time_format = time_format
@@ -91,6 +94,8 @@ class SimpleFormatter(Formatter):
         )
 
         output = self.template.safe_substitute(record_format)
+        if self.show_traceback:
+            output = with_traceback(record, output)
 
         return (
             f"{record.level.color}{output}{Style.RESET_ALL}" if self.colored else output

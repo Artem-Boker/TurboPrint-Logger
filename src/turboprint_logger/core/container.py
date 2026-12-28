@@ -105,7 +105,7 @@ class Container:
         with self._container_lock:
             self._loggers.pop(logger.name, None)
 
-    def _is_shared(self, handler: Handler, owner: Logger) -> bool:
+    def _is_shared(self, handler: Handler, owner: Logger | None) -> bool:
         with self._container_lock:
             loggers = [lg for lg in self._loggers.values() if lg is not owner]
         managers = [self.globals.handlers, self.defaults.handlers]

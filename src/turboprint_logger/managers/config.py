@@ -160,9 +160,12 @@ class _FileManager:
             self._close_all(built_handlers)
             raise
 
+        replaced: list[Handler] = []
         for logger_name, plan in plans:
             logger = Logger.get_logger(logger_name, container=self._container)
+            replaced.extend(self._replaced_handlers(logger, plan, merge=merge))
             self._commit(logger, plan, merge=merge)
+        self._close_unused(replaced)
 
     def apply_logger(
         self, logger: Logger, config: dict[str, Any], *, merge: bool = False
@@ -173,7 +176,26 @@ class _FileManager:
         except BaseException:
             self._close_all(built_handlers)
             raise
+        replaced = self._replaced_handlers(logger, plan, merge=merge)
         self._commit(logger, plan, merge=merge)
+        self._close_unused(replaced)
+
+    @staticmethod
+    def _replaced_handlers(
+        logger: Logger, plan: dict[str, Any], *, merge: bool
+    ) -> list[Handler]:
+        if merge or "handlers" not in plan:
+            return []
+        return list(logger.handlers.get())
+
+    def _close_unused(self, handlers: list[Handler]) -> None:
+        # owner=None: check every logger plus global and default handlers
+        unused = {
+            id(handler): handler
+            for handler in handlers
+            if not self._container._is_shared(handler, None)
+        }
+        self._close_all(list(unused.values()))
 
     @staticmethod
     def _check_logger_entry(name: object, raw_config: object) -> None:

@@ -13,6 +13,7 @@ from typing import Literal
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.exceptions.handlers import InvalidWhenError
+from turboprint_logger.handlers._validation import check_rotation_limit
 from turboprint_logger.handlers.file import FileHandler
 from turboprint_logger.interfaces import Filter, Formatter
 from turboprint_logger.translate import t
@@ -44,8 +45,9 @@ class TimedRotatingFileHandler(FileHandler):
         compress: bool = True,
         when: Literal["S", "M", "H", "D", "MIDNIGHT", "W"] = "H",
         interval: int = 1,
-        backup_count: int = 0,
+        backup_count: int = 1,
     ) -> None:
+        check_rotation_limit("backup_count", backup_count)
         path = Path(file_path)
         mtime = None
         if path.is_file() and path.stat().st_size:
@@ -111,11 +113,6 @@ class TimedRotatingFileHandler(FileHandler):
 
     def _rotate(self) -> None:
         with self._lock:
-            if self.backup_count <= 0:
-                with suppress(OSError):
-                    Path(self.file_path).unlink(missing_ok=True)
-                return
-
             for i in range(self.backup_count - 1, 0, -1):
                 src = self._rotated_path(i)
                 dst = self._rotated_path(i + 1)

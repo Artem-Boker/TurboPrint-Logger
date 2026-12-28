@@ -93,6 +93,10 @@ loggers:
 | `apply_logger(logger, config, merge=False)` | настроить один логгер            |
 | `register_parser(расширение, функция)`      | добавить формат файла            |
 
+Без `merge=True` новый список `handlers` заменяет старый. Заменённые обработчики
+закрываются, если ими не пользуются другие логгеры, `globals` или `defaults` этого
+контейнера.
+
 ```python
 from pathlib import Path
 

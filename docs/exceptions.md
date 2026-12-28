@@ -269,6 +269,7 @@ from turboprint_logger.exceptions import (
     FileOpenError,
     InvalidBufferSizeError,
     InvalidFlushIntervalError,
+    InvalidRotationLimitError,
     InvalidSeparatorError,
     InvalidStreamError,
     InvalidStreamFlushIntervalError,
@@ -579,6 +580,7 @@ except LibraryImportError:
 | `InvalidFlushIntervalError`       | `FileHandlerConfigException` |
 | `InvalidWhenError`                | `FileHandlerConfigException` |
 | `RotationLimitRequiredError`      | `FileHandlerConfigException` |
+| `InvalidRotationLimitError`       | `FileHandlerConfigException` |
 
 ### Компоненты (`components`)
 

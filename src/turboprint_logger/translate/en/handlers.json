@@ -11,6 +11,7 @@
   "file_closed": "File ${path} is closed",
   "file_reopen_failed": "${exc_name}[${class_name}]: Re-open to ${path} failed: ${exc}",
   "rotation_limit_required": "${class_name} requires at least one of max_bytes or max_lines",
+  "invalid_rotation_limit": "${name} must be an integer of at least 1, got: ${value}",
   "invalid_when": "Invalid when value: ${when}",
   "handler_closed": "${class_name} is closed, record dropped"
 }

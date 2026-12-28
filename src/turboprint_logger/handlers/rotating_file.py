@@ -12,6 +12,7 @@ from turboprint_logger.exceptions.handlers import (
     FileWriteError,
     RotationLimitRequiredError,
 )
+from turboprint_logger.handlers._validation import check_rotation_limit
 from turboprint_logger.handlers.file import FileHandler
 from turboprint_logger.interfaces import Filter, Formatter
 from turboprint_logger.translate import t
@@ -43,8 +44,18 @@ class RotatingFileHandler(FileHandler):
         compress: bool = True,
         max_bytes: int | None = None,
         max_lines: int | None = None,
-        backup_count: int = 0,
+        backup_count: int = 1,
     ) -> None:
+        # Validate before opening: truncate_on_open would already wipe the file.
+        if max_bytes is None and max_lines is None:
+            msg = t(
+                "handlers.rotation_limit_required", class_name=self.__class__.__name__
+            )
+            raise RotationLimitRequiredError(msg)
+        for name, value in (("max_bytes", max_bytes), ("max_lines", max_lines)):
+            if value is not None:
+                check_rotation_limit(name, value)
+        check_rotation_limit("backup_count", backup_count)
         super().__init__(
             file_path=file_path,
             level=level,
@@ -55,11 +66,6 @@ class RotatingFileHandler(FileHandler):
             encoding=encoding,
             truncate_on_open=truncate_on_open,
         )
-        if max_bytes is None and max_lines is None:
-            msg = t(
-                "handlers.rotation_limit_required", class_name=self.__class__.__name__
-            )
-            raise RotationLimitRequiredError(msg)
         self.compress = compress
         self.max_bytes = max_bytes
         self.max_lines = max_lines
@@ -103,11 +109,6 @@ class RotatingFileHandler(FileHandler):
 
     def _rotate(self) -> None:
         with self._lock:
-            if self.backup_count <= 0:
-                with suppress(OSError):
-                    Path(self.file_path).unlink(missing_ok=True)
-                return
-
             for i in range(self.backup_count - 1, 0, -1):
                 src = self._rotated_path(i)
                 dst = self._rotated_path(i + 1)
@@ -156,7 +157,7 @@ class RotatingFileHandler(FileHandler):
                 raise FileClosedError(msg)
             self._current_size += len(line.encode(self.encoding))
             if self.max_lines is not None:
-                self._line_count += 1
+                self._line_count += line.count(self.separator)
 
     def _rotating(self) -> None:
         self.close()

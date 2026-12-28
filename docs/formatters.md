@@ -19,7 +19,7 @@
 
 ## SimpleFormatter
 
-`SimpleFormatter(template, date_format=None, time_format=None, colored=False)`.
+`SimpleFormatter(template, date_format=None, time_format=None, colored=False, show_traceback=True)`.
 Шаблон по умолчанию:
 
 ```text
@@ -80,6 +80,9 @@ print(PlainFormatter().format(record))
 [дата время] app | INFO: привет
 привет
 ```
+
+`PlainFormatter` и `RegexFormatter` тоже принимают `show_traceback`. У
+`RegexFormatter` замена действует и на traceback.
 
 ## JSONFormatter, YAMLFormatter, HTMLFormatter
 
@@ -157,11 +160,13 @@ print(HTMLFormatter("pre").format(record)[:5])
 
 Что нужно знать:
 
-- `context` и `flags` выводятся **строкой** (`"{'id': 1}"`), а не объектом;
+- `context` и `flags` выводятся объектами; значения неизвестных типов — строками,
+  а ссылка объекта на самого себя — как `<recursion>`;
+- `exception_info` — это `null` или объект с ключами `type`, `message`, `traceback`;
 - `level` выглядит как `ℹ️INFO[50]`;
 - `HTMLFormatter("pre")` не учитывает `include`, `exclude`, `rename`, `sort_keys`.
 
-### Если нужен JSON с настоящими объектами
+## Если нужен JSON с настоящими объектами
 
 ```python
 import json
@@ -239,28 +244,14 @@ print(CallbackFormatter(lambda r: 1 / 0).format(record))
 <formatter_error: ZeroDivisionError: division by zero>
 ```
 
-## Как вывести traceback
+## Traceback
 
-Готовые форматтеры не печатают traceback. Сделайте это своей функцией:
+Готовые форматтеры печатают traceback сами, если у записи есть исключение.
 
 ```python
-import traceback
-
 from turboprint_logger import get_logger
-from turboprint_logger.formatters import CallbackFormatter
-from turboprint_logger.handlers import StreamHandler
-
-
-def with_traceback(record):
-    text = f"{record.level.name}: {record.message}"
-    if record.exception_info[0] is not None:
-        text += "\n" + "".join(traceback.format_exception(*record.exception_info))
-    return text
-
 
 log = get_logger("app")
-log.handlers.clear()
-log.handlers.add(StreamHandler(formatter=CallbackFormatter(with_traceback)))
 
 try:
     1 / 0
@@ -271,9 +262,12 @@ except ZeroDivisionError:
 Вывод:
 
 ```text
-ERROR: расчёт не удался
+[дата время] app | ERROR: расчёт не удался
 Traceback (most recent call last):
 ZeroDivisionError: division by zero
 ```
+
+Убрать его: `SimpleFormatter(show_traceback=False)`, а для JSON, YAML и HTML —
+`exclude=["exception_info"]`.
 
 Свой класс форматтера — по [шаблону](templates/interfaces/formatters.md).

@@ -11,7 +11,7 @@
 
 | Процессор                 | Что делает                                          |
 | ------------------------- | --------------------------------------------------- |
-| `SecurityProcessor`       | прячет пароли и токены в контексте                  |
+| `SecurityProcessor`       | прячет пароли и токены                              |
 | `MessageContextProcessor` | подставляет `${ключ}` в текст                       |
 | `FieldsProcessor`         | переименовывает, удаляет, добавляет ключи контекста |
 | `TimestampProcessor`      | кладёт время в контекст                             |
@@ -19,7 +19,7 @@
 
 ## SecurityProcessor
 
-`SecurityProcessor(sensitive_patterns=None, mask_char="*")` заменяет значения на
+`SecurityProcessor(sensitive_patterns=None, mask_char="*", mask_message=True)` заменяет значения на
 звёздочки по **именам ключей** контекста, в том числе во вложенных словарях и
 списках и `namedtuple`. Нестроковые ключи тоже проверяются. Общий
 `SecurityProcessor` запускается ещё раз после остальных процессоров и маскирует то,
@@ -67,8 +67,35 @@ print(dict(record.context))
 {'pin': '####', 'password': 'видно'}
 ```
 
-> **Текст сообщения не маскируется.** `log.info(f"пароль {pw}")` запишет пароль.
-> Секреты передавайте только через `context`.
+### Текст сообщения и traceback
+
+В тексте сообщения и в traceback готовых форматтеров маскируются:
+
+- пары `ключ=значение` и `ключ: значение`, если ключ подходит под шаблоны
+  (`-` в ключе считается как `_`);
+- токен после `Bearer`;
+- пароль в адресе вида `scheme://user:password@host`.
+
+```python
+from turboprint_logger import get_logger
+from turboprint_logger.processors import SecurityProcessor
+
+log = get_logger("app")
+log.processors.add(SecurityProcessor())
+log.info("password=qwerty db://admin:hunter2@localhost")
+```
+
+Вывод:
+
+```text
+[дата время] app | INFO: password=****** db://admin:*******@localhost
+```
+
+Отключается параметром `mask_message=False`.
+
+> **Это не гарантия.** `пароль qwerty` или `--password qwerty` распознать нельзя.
+> Надёжнее передавать секреты через `context`. Свой `CallbackFormatter`, читающий
+> `record.exception_info`, получает исходное исключение без масок.
 
 ## MessageContextProcessor
 
@@ -91,7 +118,7 @@ log.info("${user} зашёл в ${env}, ${unknown}", context={"user": "Анна"
 ```
 
 Ставьте `SecurityProcessor` **раньше**, иначе секрет из контекста попадёт в текст.
-Повторный проход `SecurityProcessor` уже подставленный в текст секрет не уберёт.
+Повторный проход уберёт из текста только то, что записано в формах выше.
 
 ## FieldsProcessor
 

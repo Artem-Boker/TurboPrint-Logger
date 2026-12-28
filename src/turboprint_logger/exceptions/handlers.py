@@ -12,6 +12,7 @@ __all__ = (
     "HandlerException",
     "InvalidBufferSizeError",
     "InvalidFlushIntervalError",
+    "InvalidRotationLimitError",
     "InvalidSeparatorError",
     "InvalidStreamError",
     "InvalidStreamFlushIntervalError",
@@ -79,3 +80,7 @@ class InvalidWhenError(FileHandlerConfigException):
 
 class RotationLimitRequiredError(FileHandlerConfigException):
     """No rotation limit was specified."""
+
+
+class InvalidRotationLimitError(FileHandlerConfigException):
+    """A rotation limit or backup count would damage the log."""
