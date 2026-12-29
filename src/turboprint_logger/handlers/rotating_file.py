@@ -46,7 +46,6 @@ class RotatingFileHandler(FileHandler):
         max_lines: int | None = None,
         backup_count: int = 1,
     ) -> None:
-        # Validate before opening: truncate_on_open would already wipe the file.
         if max_bytes is None and max_lines is None:
             msg = t(
                 "handlers.rotation_limit_required", class_name=self.__class__.__name__

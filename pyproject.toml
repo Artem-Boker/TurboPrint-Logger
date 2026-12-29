@@ -1,5 +1,5 @@
 [build-system]
-requires = ["uv-build>=0.13.16"]
+requires = ["uv-build>=0.14.0"]
 build-backend = "uv_build"
 
 [project.urls]
@@ -30,11 +30,11 @@ dependencies = [
 [project.optional-dependencies]
 cli = [
     "rich>=15.0.0",
-    "typer>=0.30.3",
+    "typer>=0.31.0",
 ]
 
 [dependency-groups]
-builds = ["uv-build>=0.14.0"]
+build = ["uv-build>=0.14.0"]
 dev = [
     "nox>=2026.12.24",
     "nox-uv>=0.8.3",
@@ -46,8 +46,8 @@ docs = [
     "sphinx==9.1.1",
     "sphinx-copybutton>=0.5.2",
 ]
-formats = ["ruff>=0.17.8"]
-lints = ["ruff>=0.17.8", "ty>=1.5.0"]
+formatters = ["ruff>=0.17.8"]
+linters = ["ruff>=0.17.8", "ty>=1.5.0"]
 security = ["bandit>=1.9.4", "detect-secrets>=1.5.0", "pip-audit>=2.10.1"]
 tests = [
     "pytest>=9.2.0",

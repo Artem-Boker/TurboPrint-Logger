@@ -123,7 +123,7 @@ class LoggerLevelMixin(LoggerState):
             exception_info=exception_info,
         )
 
-    def critical(
+    def fatal(
         self,
         message: str,
         *,
@@ -133,7 +133,7 @@ class LoggerLevelMixin(LoggerState):
         exception_info: ExcInfo | None = None,
     ) -> Record | None:
         return self.log(
-            Level.CRITICAL,
+            Level.FATAL,
             message,
             tags=tags,
             flags=flags,

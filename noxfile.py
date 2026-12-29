@@ -24,30 +24,24 @@ BUILD_DIRS = ["build", "dist", "docs/_build"]
 
 
 @session(uv_groups=["tests"])
-def tests(s: Session) -> None:
+def test(s: Session) -> None:
     """Запуск тестов (coverage)."""
     s.run("pytest")
 
 
-@session(uv_groups=["lints"])
-def lints(s: Session) -> None:
+@session(uv_groups=["linters"])
+def lint(s: Session) -> None:
     """Запуск статических анализаторов."""
     s.run("ruff", "check")
     s.run("ty", "check")
 
 
-@session(uv_groups=["formats"])
-def formats(s: Session) -> None:
+@session(uv_groups=["formatters"])
+def format(s: Session) -> None:  # ruff: ignore[builtin-variable-shadowing]
     """Запуск форматеров кода (fix)."""
+    s.run("ty", "check", "--fix")
     s.run("ruff", "check", "--fix")
     s.run("ruff", "format")
-
-
-@session(uv_groups=["formats"])
-def check_format(s: Session) -> None:
-    """Проверка форматирования без исправления."""
-    s.run("ruff", "check")
-    s.run("ruff", "format", "--check")
 
 
 @session(uv_groups=["docs"])
@@ -75,8 +69,8 @@ def security(s: Session) -> None:
     s.run("pip-audit")
 
 
-@session(uv_groups=["builds"])
-def builds(s: Session) -> None:
+@session(uv_groups=["build"])
+def build(s: Session) -> None:
     """Запуск сборки проекта"""
     for folder in ("build", "dist"):
         if Path(folder).exists():
