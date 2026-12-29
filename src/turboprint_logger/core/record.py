@@ -83,27 +83,26 @@ class Record:
         _maskers: tuple[Callable[[str], str], ...] = (),
         _record_mode: Literal["readonly", "mutable"] = "readonly",
     ) -> None:
-        init = object.__setattr__
-        init(self, "message", message)
-        init(self, "level", level)
-        init(self, "logger", logger)
-        init(self, "sequence_id", sequence_id)
-        init(self, "logger_id", logger_id)
-        init(self, "file", file)
-        init(self, "function", function)
-        init(self, "line", line)
-        init(self, "frame", _getframe(1) if frame is None else frame)
-        init(self, "date_time", datetime.now(UTC) if date_time is None else date_time)
-        init(self, "context", {} if context is None else context)
-        init(self, "tags", set() if tags is None else tags)
-        init(self, "flags", {} if flags is None else flags)
-        init(self, "host_name", host_name)
-        init(self, "process_id", getpid() if process_id is None else process_id)
-        init(self, "thread_id", get_ident() if thread_id is None else thread_id)
-        init(self, "exception_info", exception_info)
-        init(self, "_maskers", _maskers)
-        init(self, "_record_mode", _record_mode)
-        init(self, "_trace", None)
+        _setmessage(self, message)
+        _setlevel(self, level)
+        _setlogger(self, logger)
+        _setsequence_id(self, sequence_id)
+        _setlogger_id(self, logger_id)
+        _setfile(self, file)
+        _setfunction(self, function)
+        _setline(self, line)
+        _setframe(self, _getframe(1) if frame is None else frame)
+        _setdate_time(self, datetime.now(UTC) if date_time is None else date_time)
+        _setcontext(self, {} if context is None else context)
+        _settags(self, set() if tags is None else tags)
+        _setflags(self, {} if flags is None else flags)
+        _sethost_name(self, host_name)
+        _setprocess_id(self, getpid() if process_id is None else process_id)
+        _setthread_id(self, get_ident() if thread_id is None else thread_id)
+        _setexception_info(self, exception_info)
+        _set_maskers(self, _maskers)
+        _set_record_mode(self, _record_mode)
+        _set_trace(self, None)
 
     @property
     def enabled_flags(self) -> set[str]:
@@ -111,23 +110,23 @@ class Record:
 
     @property
     def disabled_flags(self) -> set[str]:
-        return {name for name, disabled in self.flags.items() if not disabled}
+        return {name for name, enabled in self.flags.items() if not enabled}
 
     @property
     def record_mode(self) -> Literal["readonly", "mutable"]:
         return self._record_mode
 
     def _lock(self) -> None:
-        object.__setattr__(self, "_record_mode", "readonly")  # ruff: ignore[unnecessary-dunder-call]
-        object.__setattr__(self, "context", MappingProxyType(self.context))  # ruff: ignore[unnecessary-dunder-call]
-        object.__setattr__(self, "flags", MappingProxyType(self.flags))  # ruff: ignore[unnecessary-dunder-call]
-        object.__setattr__(self, "tags", frozenset(self.tags))  # ruff: ignore[unnecessary-dunder-call]
+        _set_record_mode(self, "readonly")
+        _setcontext(self, MappingProxyType(self.context))
+        _setflags(self, MappingProxyType(self.flags))
+        _settags(self, frozenset(self.tags))
 
     def _unlock(self) -> None:
-        object.__setattr__(self, "_record_mode", "mutable")  # ruff: ignore[unnecessary-dunder-call]
-        object.__setattr__(self, "context", dict(self.context))  # ruff: ignore[unnecessary-dunder-call]
-        object.__setattr__(self, "flags", dict(self.flags))  # ruff: ignore[unnecessary-dunder-call]
-        object.__setattr__(self, "tags", set(self.tags))  # ruff: ignore[unnecessary-dunder-call]
+        _set_record_mode(self, "mutable")
+        _setcontext(self, dict(self.context))
+        _setflags(self, dict(self.flags))
+        _settags(self, set(self.tags))
 
     def copy(self) -> Record:
         duplicate = replace(
@@ -201,3 +200,25 @@ class Record:
             f"thread_id={self.thread_id}, "
             f"exception_info={self.exception_info})"
         )
+
+
+_setmessage = Record.message.__set__
+_setlevel = Record.level.__set__
+_setlogger = Record.logger.__set__
+_setsequence_id = Record.sequence_id.__set__
+_setlogger_id = Record.logger_id.__set__
+_setfile = Record.file.__set__
+_setfunction = Record.function.__set__
+_setline = Record.line.__set__
+_setframe = Record.frame.__set__
+_setdate_time = Record.date_time.__set__
+_setcontext = Record.context.__set__
+_settags = Record.tags.__set__
+_setflags = Record.flags.__set__
+_sethost_name = Record.host_name.__set__
+_setprocess_id = Record.process_id.__set__
+_setthread_id = Record.thread_id.__set__
+_setexception_info = Record.exception_info.__set__
+_set_maskers = Record._maskers.__set__
+_set_record_mode = Record._record_mode.__set__
+_set_trace = Record._trace.__set__

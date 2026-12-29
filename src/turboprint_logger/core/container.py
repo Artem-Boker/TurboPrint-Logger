@@ -79,9 +79,7 @@ class Container:
             if name == _DEFAULT_CONTAINER_NAME:
                 return _DEFAULT_CONTAINER
             if name not in cls._containers:
-                container = Container._create(name)
-                cls._containers[name] = container
-                return container
+                cls._containers[name] = Container._create(name)
             return cls._containers[name]
 
     def get_logger(self, name: str = "root", config: Config | None = None) -> Logger:
@@ -255,8 +253,7 @@ class Container:
         dst.processors.add(*src.processors.get())
         dst.context.update(**src.context.get())
         dst.tags.add(*src.tags.get())
-        for key, value in src.flags.get().items():
-            dst.flags.update(**{key: value})
+        dst.flags.update(**src.flags.get())
         dst.status.logger.set(src.status.logger.enabled)
         dst.status.handlers.set(src.status.handlers.enabled)
         dst.status.filters.set(src.status.filters.enabled)

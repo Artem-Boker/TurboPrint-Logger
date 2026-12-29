@@ -108,6 +108,7 @@ class LoggerProcessing:
     def process(self, record: Record) -> Record | None:  # ruff: ignore[complex-structure]
         glob_manager = self._logger_state.container.globals
         glob_status = glob_manager.status
+        status = self._logger.status
 
         chain = None
         processors = list(glob_manager.processors.get())
@@ -136,7 +137,7 @@ class LoggerProcessing:
         if (
             filters
             and glob_status.global_filters
-            and self._logger.status.global_filters
+            and status.global_filters
             and not self._apply_filters(record, filters)
         ):
             return None
@@ -154,15 +155,11 @@ class LoggerProcessing:
         self._managers_state.metrics.add(record.level)
         # 5. global handlers
         handlers = glob_manager.handlers.get()
-        if (
-            handlers
-            and glob_status.global_handlers
-            and self._logger.status.global_handlers
-        ):
+        if handlers and glob_status.global_handlers and status.global_handlers:
             self._apply_handlers(record, handlers)
         # 6. local handlers
         handlers = self._logger.handlers.get()
-        if handlers and glob_status.handlers and self._logger.status.handlers:
+        if handlers and glob_status.handlers and status.handlers:
             self._apply_handlers(record, handlers)
         # 7. end processors
         if applied_processors:
@@ -187,13 +184,13 @@ class LoggerProcessing:
         for processor in processors:
             try:
                 record = processor.start(record)
+                applied_processors.append(processor)
             except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]
                 write_error(
                     "processing.processor_start_failed",
                     class_name=processor.__class__.__name__,
                     exc=exc,
                 )
-            applied_processors.append(processor)
         return record, applied_processors
 
     @staticmethod
@@ -220,6 +217,7 @@ class LoggerProcessing:
                     class_name=filter.__class__.__name__,
                     exc=exc,
                 )
+                return False
         return True
 
     @staticmethod
