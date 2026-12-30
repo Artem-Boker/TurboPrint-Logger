@@ -33,7 +33,8 @@ True
 
 Each call to `install_adapter` adds one more handler, and the count doubles. An
 invalid name of a `logging` logger is converted to a [valid one](loggers.md#names)
-(`__main__` → `main`). Other adapter errors are passed to `handleError`.
+(`my app` → `my_app`). Exception: a name starting with a digit (for example `2captcha`) cannot be
+converted, and the error is passed to `handleError`. Other adapter errors are passed to `handleError`.
 
 ### Real message forwarding
 

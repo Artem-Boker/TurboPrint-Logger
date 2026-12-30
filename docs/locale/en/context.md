@@ -75,7 +75,8 @@ region = eu
 {}
 ```
 
-Keys of `log.context` are Latin letters, digits, `_`, `-`. Keys of a single
+Keys of `log.context` are Latin letters, digits, `_`, `-` (they cannot start with a digit
+or `-`, end with `-` or contain `--`). Keys of a single
 call's `context` are not validated.
 
 ## Objects with a `__log__` method

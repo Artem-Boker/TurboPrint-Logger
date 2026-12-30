@@ -33,8 +33,8 @@ _PATTERN_LEVEL = re.compile(r"[a-z0-9_-]+", re.IGNORECASE)
 _PATTERN_CONTEXT = re.compile(r"[a-z0-9_-]+", re.IGNORECASE)
 _PATTERN_FLAG = re.compile(r"[a-z0-9_-]+", re.IGNORECASE)
 
-_BAD_BOUNDARIES = re.compile(r"^[_.-]|[_.-]$", re.IGNORECASE)
-_BAD_DOUBLE = re.compile(r"[_.-]{2,}", re.IGNORECASE)
+_BAD_BOUNDARIES = re.compile(r"^[0-9.-]|[.-]$", re.IGNORECASE)
+_BAD_DOUBLE = re.compile(r"[.-]{2,}", re.IGNORECASE)
 
 
 def _normalize(  # ruff: ignore[too-many-parameters]

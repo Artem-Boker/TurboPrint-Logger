@@ -40,7 +40,7 @@ from turboprint_logger.exceptions.validation import InvalidLoggerNameError
 print(get_logger("  Shop.Cart  ").name)   # spaces stripped, lowercased
 
 try:
-    get_logger("__main__")
+    get_logger("1shop")
 except InvalidLoggerNameError as exc:
     print("Not allowed:", exc)
 ```
@@ -49,12 +49,20 @@ Output:
 
 ```text
 shop.cart
-Not allowed: Invalid logger name: __main__
+Not allowed: Invalid logger name: 1shop
 ```
 
-Latin letters, digits and `_ . -` are allowed. These three characters cannot be
-at the start, at the end or two in a row. So the familiar `get_logger(__name__)`
-does not work in the file you run, where `__name__` equals `__main__`.
+Latin letters, digits and `_ . -` are allowed. Restrictions:
+
+* a name cannot start with a digit, `.` or `-`;
+* a name cannot end with `.` or `-`;
+* `.` and `-` cannot follow each other in any combination (`..`, `--`, `.-`, `-.`).
+
+These restrictions do not apply to `_`, so `get_logger(__name__)` also works in the file
+you run, where `__name__` equals `__main__`.
+
+The same restrictions apply to names of containers and levels, keys of `log.context` and
+flags (a dot is not allowed in them at all).
 
 ## Parents and children
 

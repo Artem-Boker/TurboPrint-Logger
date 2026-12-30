@@ -6,6 +6,7 @@ from .file import FileHandler
 from .null import NullHandler
 from .rotating_file import RotatingFileHandler
 from .routed import RoutedHandler
+from .safe_file import SafeFileHandler
 from .stream import StreamHandler
 from .timed_rotating_file import TimedRotatingFileHandler
 
@@ -16,6 +17,7 @@ __all__ = (
     "NullHandler",
     "RotatingFileHandler",
     "RoutedHandler",
+    "SafeFileHandler",
     "StreamHandler",
     "TimedRotatingFileHandler",
 )

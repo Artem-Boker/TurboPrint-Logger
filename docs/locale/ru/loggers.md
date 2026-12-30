@@ -40,7 +40,7 @@ from turboprint_logger.exceptions.validation import InvalidLoggerNameError
 print(get_logger("  Shop.Cart  ").name)   # пробелы убраны, буквы строчные
 
 try:
-    get_logger("__main__")
+    get_logger("1shop")
 except InvalidLoggerNameError as exc:
     print("Нельзя:", exc)
 ```
@@ -49,12 +49,20 @@ except InvalidLoggerNameError as exc:
 
 ```text
 shop.cart
-Нельзя: Invalid logger name: __main__
+Нельзя: Invalid logger name: 1shop
 ```
 
-Разрешены латинские буквы, цифры и `_ . -`. Эти три знака не могут стоять в начале,
-в конце или два подряд. Поэтому привычное `get_logger(__name__)` не сработает в
+Разрешены латинские буквы, цифры и `_ . -`. Ограничения:
+
+* имя не может начинаться с цифры, `.` или `-`;
+* имя не может заканчиваться на `.` или `-`;
+* `.` и `-` не могут идти подряд в любом сочетании (`..`, `--`, `.-`, `-.`).
+
+На `_` эти ограничения не распространяются, поэтому `get_logger(__name__)` работает и в
 запускаемом файле, где `__name__` равно `__main__`.
+
+Те же ограничения действуют для имён контейнеров и уровней, ключей `log.context` и
+флагов (точка в них не разрешена вовсе).
 
 ## Родители и дети
 

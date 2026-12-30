@@ -53,6 +53,7 @@ handler.close()                # и отдельно закрыть
 | Писать на экран | `StreamHandler` |
 | Писать на экран пачками | `BufferedStreamHandler` |
 | Писать в файл | `FileHandler` |
+| Писать в файл и сразу сбрасывать буфер | `SafeFileHandler` |
 | Новый файл по размеру | `RotatingFileHandler` |
 | Новый файл по времени | `TimedRotatingFileHandler` |
 | Разные записи в разные места | `RoutedHandler` |
@@ -170,6 +171,46 @@ print(Path("logs/app.log").read_text(encoding="utf-8"), end="")
 
 После `close()` новые записи не пишутся: в `stderr` появляется сообщение о закрытом
 файле. Если запись не удалась, обработчик один раз переоткрывает файл и повторяет.
+
+## SafeFileHandler
+
+Подкласс `FileHandler`, который вызывает `flush()` после каждой записи. Нужен, когда
+записи должны сразу попадать в файл, например перед возможным аварийным завершением
+программы.
+
+Параметры те же, что у `FileHandler`. Таймер сброса не запускается, поэтому
+`flush_interval` ни на что не влияет (но по-прежнему должен быть положительным числом).
+
+`flush()` передаёт данные операционной системе, но не вызывает `fsync`: при отключении
+питания или сбое системы последние записи могут пропасть. Сброс после каждой записи
+замедляет запись по сравнению с буферизованной.
+
+```python
+from pathlib import Path
+
+from turboprint_logger import get_logger
+from turboprint_logger.formatters import PlainFormatter
+from turboprint_logger.handlers import SafeFileHandler
+
+handler = SafeFileHandler(
+    "logs/safe.log", formatter=PlainFormatter(), truncate_on_open=True
+)
+log = get_logger("app")
+log.handlers.clear()
+log.handlers.add(handler)
+
+log.info("первая")
+log.info("вторая")
+print(Path("logs/safe.log").read_text(encoding="utf-8"), end="")   # уже в файле, без flush()
+handler.close()
+```
+
+Вывод:
+
+```text
+первая
+вторая
+```
 
 ## RotatingFileHandler
 

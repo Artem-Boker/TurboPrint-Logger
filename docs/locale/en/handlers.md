@@ -54,6 +54,7 @@ others.
 | Write to the screen | `StreamHandler` |
 | Write to the screen in batches | `BufferedStreamHandler` |
 | Write to a file | `FileHandler` |
+| Write to a file and flush at once | `SafeFileHandler` |
 | Start a new file by size | `RotatingFileHandler` |
 | Start a new file by time | `TimedRotatingFileHandler` |
 | Send different records elsewhere | `RoutedHandler` |
@@ -174,6 +175,45 @@ third
 After `close()` new records are not written: a message about a closed file
 appears in `stderr`. If writing fails, the handler reopens the file once and
 retries.
+
+## SafeFileHandler
+
+A subclass of `FileHandler` that calls `flush()` after every record. Use it when records
+must reach the file immediately, for example before a possible crash of the program.
+
+The parameters are the same as for `FileHandler`. No flush timer is started, so
+`flush_interval` has no effect (but it must still be a positive number).
+
+`flush()` hands the data to the operating system but does not call `fsync`: the last
+records may be lost on a power failure or a system crash. Flushing after every record
+makes writing slower than buffered writing.
+
+```python
+from pathlib import Path
+
+from turboprint_logger import get_logger
+from turboprint_logger.formatters import PlainFormatter
+from turboprint_logger.handlers import SafeFileHandler
+
+handler = SafeFileHandler(
+    "logs/safe.log", formatter=PlainFormatter(), truncate_on_open=True
+)
+log = get_logger("app")
+log.handlers.clear()
+log.handlers.add(handler)
+
+log.info("first")
+log.info("second")
+print(Path("logs/safe.log").read_text(encoding="utf-8"), end="")   # already in the file, no flush()
+handler.close()
+```
+
+Output:
+
+```text
+first
+second
+```
 
 ## RotatingFileHandler
 

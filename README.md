@@ -87,7 +87,7 @@ log = get_logger("shop.api")
 print(log.parent.name)  # shop
 ```
 
-Names may contain Latin letters, digits and `_ . -`. More: [loggers](https://turboprint-logger.readthedocs.io/en/latest/loggers.html).
+Names may contain Latin letters, digits and `_ . -`, cannot start with a digit, `.` or `-`, and cannot end with `.` or `-`. More: [loggers](https://turboprint-logger.readthedocs.io/en/latest/loggers.html).
 
 ## Context, tags and flags
 
@@ -126,6 +126,7 @@ A handler decides where a record is sent.
 | `StreamHandler`            | a stream, stdout by default                |
 | `BufferedStreamHandler`    | a stream, in batches                       |
 | `FileHandler`              | a file                                     |
+| `SafeFileHandler`          | a file, flushed after every record         |
 | `RotatingFileHandler`      | a file rotated by size                     |
 | `TimedRotatingFileHandler` | a file rotated by time                     |
 | `RoutedHandler`            | different handlers depending on conditions |
@@ -346,7 +347,6 @@ More: [CLI](https://turboprint-logger.readthedocs.io/en/latest/cli.html).
 
 ## Good to know
 
-* `get_logger(__name__)` in the file you run raises an error: the name `__main__` is not allowed.
 * `${...}` in a configuration file is read as an environment variable: in formatter templates write `$${message}`.
 * A logger's `context` and `flags` are not visible in new threads.
 * `globals.formatter` is not used: set the formatter on a handler or a logger.
