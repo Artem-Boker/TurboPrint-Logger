@@ -4,10 +4,10 @@ A **filter** decides whether to let a record through: its `filter(record)` metho
 returns `True` (let through) or `False` (drop). If there are several filters, all
 must agree.
 
-| Where to add | What it affects |
-| --------------------------- | ------------------------------- |
-| `log.filters.add(...)` | the logger and its children |
-| `Handler(filters=[...])` | only this handler |
+| Where to add                | What it affects              |
+| --------------------------- | ---------------------------- |
+| `log.filters.add(...)`      | the logger and its children  |
+| `Handler(filters=[...])`    | only this handler            |
 | `container.globals.filters` | all loggers of the container |
 
 ```python
@@ -372,25 +372,27 @@ Output:
 [date time] app | INFO: same thing
 ```
 
-## CompositeFilter and negation `~`
+## Combining filters: `&`, `|`, `~`
 
-`CompositeFilter(*filters, all_filters=True)` combines filters: `True` means
-“AND”, `False` means “OR”. The `~` sign before a filter inverts its answer. There
-are no `&` and `|` operators.
+| Expression | The record passes if        |
+| ---------- | --------------------------- |
+| `a & b`    | both filters let it through |
+| `a \| b`   | at least one does           |
+| `~a`       | filter `a` does not         |
+
+Precedence is the same as in Python: `~` first, then `&`, then `|`. Use
+parentheses to set the order.
 
 ```python
 from turboprint_logger import Level, get_logger
-from turboprint_logger.filters import CompositeFilter, LevelFilter, TagFilter
+from turboprint_logger.filters import LevelFilter, TagFilter
+
+errors = LevelFilter(min_level=Level.ERROR)
+db = TagFilter(include=["db"])
+health = TagFilter(include=["health"])
 
 log = get_logger("app")
-log.filters.add(
-    CompositeFilter(
-        LevelFilter(min_level=Level.ERROR),
-        TagFilter(include=["db"]),
-        all_filters=False,
-    ),
-    ~TagFilter(include=["health"]),
-)
+log.filters.add((errors | db) & ~health)
 
 log.info("ordinary")
 log.info("query", tags=["db"])
@@ -404,6 +406,15 @@ Output:
 [date time] app | INFO: query
 [date time] app | ERROR: failure
 ```
+
+Evaluation goes left to right and stops as soon as the answer is known: in `a & b`
+filter `b` is not called if `a` dropped the record, and in `a | b` if `a` let it
+through. This matters for stateful filters (`RateLimitFilter`, `CooldownFilter`,
+`DeduplicationFilter`): put them to the right of simple conditions in `&`, so that
+dropped records do not use up the limit.
+
+Write `&` and `|`, not `and` and `or`: the expression `a and b` silently returns
+only `b`.
 
 ## CallbackFilter
 

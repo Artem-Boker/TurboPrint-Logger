@@ -180,7 +180,7 @@ print(formatter.format(record))  # поля msg и context
 | уровень, имя, поля записи         | `LevelFilter`, `NameFilter`, `AttributeFilter`, `RegexFilter`                |
 | теги, флаги, контекст, исключение | `TagFilter`, `FlagFilter`, `ContextFilter`, `ExceptionFilter`                |
 | частота и повторы                 | `RateLimitFilter`, `CooldownFilter`, `SamplingFilter`, `DeduplicationFilter` |
-| время, своя логика                | `TimeFilter`, `CallbackFilter`, `CompositeFilter`                            |
+| время, своя логика                | `TimeFilter`, `CallbackFilter`, `&` / `\|` / `~`                            |
 
 ```python
 from turboprint_logger import get_logger

@@ -4,10 +4,10 @@
 `True` (пропустить) или `False` (отбросить). Если фильтров несколько, должны
 согласиться все.
 
-| Куда добавить | На что действует |
+| Куда добавить               | На что действует       |
 | --------------------------- | ---------------------- |
-| `log.filters.add(...)` | логгер и его дети |
-| `Handler(filters=[...])` | только этот обработчик |
+| `log.filters.add(...)`      | логгер и его дети      |
+| `Handler(filters=[...])`    | только этот обработчик |
 | `container.globals.filters` | все логгеры контейнера |
 
 ```python
@@ -371,25 +371,27 @@ log.info("одно и то же")
 [дата время] app | INFO: одно и то же
 ```
 
-## CompositeFilter и отрицание `~`
+## Объединение фильтров: `&`, `|`, `~`
 
-`CompositeFilter(*filters, all_filters=True)` объединяет фильтры: `True` — «И»,
-`False` — «ИЛИ». Знак `~` перед фильтром переворачивает ответ. Операторов `&` и `|`
-нет.
+| Запись   | Запись проходит, если      |
+| -------- | -------------------------- |
+| `a & b`  | пропустили оба фильтра     |
+| `a \| b` | пропустил хотя бы один     |
+| `~a`     | фильтр `a` её не пропустил |
+
+Приоритет как в Python: сначала `~`, затем `&`, затем `|`. Порядок можно задать
+скобками.
 
 ```python
 from turboprint_logger import Level, get_logger
-from turboprint_logger.filters import CompositeFilter, LevelFilter, TagFilter
+from turboprint_logger.filters import LevelFilter, TagFilter
+
+errors = LevelFilter(min_level=Level.ERROR)
+db = TagFilter(include=["db"])
+health = TagFilter(include=["health"])
 
 log = get_logger("app")
-log.filters.add(
-    CompositeFilter(
-        LevelFilter(min_level=Level.ERROR),
-        TagFilter(include=["db"]),
-        all_filters=False,
-    ),
-    ~TagFilter(include=["health"]),
-)
+log.filters.add((errors | db) & ~health)
 
 log.info("обычное")
 log.info("запрос", tags=["db"])
@@ -403,6 +405,15 @@ log.error("проверка", tags=["health"])
 [дата время] app | INFO: запрос
 [дата время] app | ERROR: сбой
 ```
+
+Вычисление идёт слева направо и останавливается, как только ответ известен: в
+`a & b` фильтр `b` не вызывается, если `a` отбросил запись, а в `a | b` — если `a`
+её пропустил. Это важно для фильтров с состоянием (`RateLimitFilter`,
+`CooldownFilter`, `DeduplicationFilter`): ставьте их в `&` правее простых условий,
+чтобы отброшенные записи не расходовали лимит.
+
+Пишите именно `&` и `|`, а не `and` и `or`: выражение `a and b` молча вернёт
+только `b`.
 
 ## CallbackFilter
 

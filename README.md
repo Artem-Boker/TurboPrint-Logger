@@ -180,7 +180,7 @@ A filter decides whether a record passes. It is added to a logger or a handler.
 | level, name, record fields      | `LevelFilter`, `NameFilter`, `AttributeFilter`, `RegexFilter`                |
 | tags, flags, context, exception | `TagFilter`, `FlagFilter`, `ContextFilter`, `ExceptionFilter`                |
 | frequency and repeats           | `RateLimitFilter`, `CooldownFilter`, `SamplingFilter`, `DeduplicationFilter` |
-| time, custom logic              | `TimeFilter`, `CallbackFilter`, `CompositeFilter`                            |
+| time, custom logic              | `TimeFilter`, `CallbackFilter`, `&` / `\|` / `~`                            |
 
 ```python
 from turboprint_logger import get_logger
