@@ -1,84 +1,84 @@
 # TurboPrint-Logger
 
-**Русский** · [English](README.en.md)
+[Русский](README.ru.md) · **English**
 
-Библиотека логирования для Python: цветной вывод, контекст и теги, фильтры, маскирование секретов, ротация файлов и настройка из JSON или YAML.
+A logging library for Python: colored output, context and tags, filters, secret masking, file rotation and configuration from JSON or YAML.
 
-Требуется **Python 3.12+**. Версия **0.5.2**, лицензия MIT.
+Requires **Python 3.12+**. Version **0.5.2**, MIT license.
 
-## Содержание
+## Contents
 
-[Установка](#установка) · [Быстрый старт](#быстрый-старт) · [Уровни](#уровни) · [Логгеры](#логгеры) · [Контекст и теги](#контекст-теги-и-флаги) · [Обработчики](#обработчики) · [Форматтеры](#форматтеры) · [Фильтры](#фильтры) · [Процессоры](#процессоры) · [Декораторы](#декораторы) · [Конфигурация](#настройка-из-файла) · [Контейнеры](#контейнеры) · [logging и плагины](#стандартный-logging-и-плагины) · [CLI](#командная-строка) · [Ограничения](#что-стоит-знать-заранее) · [Разработка](#разработка)
+[Installation](#installation) · [Quick start](#quick-start) · [Levels](#levels) · [Loggers](#loggers) · [Context and tags](#context-tags-and-flags) · [Handlers](#handlers) · [Formatters](#formatters) · [Filters](#filters) · [Processors](#processors) · [Decorators](#decorators) · [Configuration](#configuration-from-a-file) · [Containers](#containers) · [logging and plugins](#standard-logging-and-plugins) · [CLI](#command-line) · [Limitations](#good-to-know) · [Development](#development)
 
-## Установка
+## Installation
 
 ```bash
 pip install TurboPrint-Logger
-# или
+# or
 uv add TurboPrint-Logger
 ```
 
-Вместе с библиотекой ставятся `colorama`, `emoji` и `markupsafe`. Остальное по желанию:
+`colorama`, `emoji` and `markupsafe` are installed with the library. The rest is optional:
 
-| Пакет | Что даёт |
-| --- | --- |
-| `pyyaml` | YAML-конфиги и `YAMLFormatter` |
-| `cachetools` | `DeduplicationFilter` |
-| `orjson`, `msgspec` или `ujson` | другой кодировщик для `JSONFormatter`, обычно быстрее |
+| Package                        | What it adds                                        |
+| ------------------------------ | --------------------------------------------------- |
+| `pyyaml`                       | YAML configs and `YAMLFormatter`                    |
+| `cachetools`                   | `DeduplicationFilter`                               |
+| `orjson`, `msgspec` or `ujson` | another encoder for `JSONFormatter`, usually faster |
 
-## Быстрый старт
+## Quick start
 
 ```python
 from turboprint_logger import Level, get_logger
 
 log = get_logger("shop")
-log.info("Магазин открыт")
-log.warning("Товар заканчивается")
-log.log(Level.SUCCESS, "Заказ оплачен")
+log.info("Shop is open")
+log.warning("Item is running low")
+log.log(Level.SUCCESS, "Order paid")
 
 try:
     1 / 0
 except ZeroDivisionError:
-    log.exception("Не удалось посчитать скидку")  # с traceback
+    log.exception("Could not calculate the discount")  # with traceback
 ```
 
 ```text
-[дата время] shop | INFO: Магазин открыт
-[дата время] shop | WARNING: Товар заканчивается
-[дата время] shop | SUCCESS: Заказ оплачен
-[дата время] shop | ERROR: Не удалось посчитать скидку
+[date time] shop | INFO: Shop is open
+[date time] shop | WARNING: Item is running low
+[date time] shop | SUCCESS: Order paid
+[date time] shop | ERROR: Could not calculate the discount
 Traceback (most recent call last):
   ...
 ZeroDivisionError: division by zero
 ```
 
-Время выводится по UTC. По умолчанию показывается всё от `INFO` и выше.
+Time is shown in UTC. By default everything from `INFO` and above is shown.
 
-## Уровни
+## Levels
 
-| Уровни | Значения |
-| --- | --- |
-| `NOTSET`, `TRACE`, `VERBOSE`, `DEBUG`, `LOG` | 0, 10, 20, 30, 40 |
-| `INFO`, `NOTICE`, `SUCCESS`, `PERFORMANCE`, `EVENT` | 50, 60, 70, 80, 90 |
-| `FAIL`, `WARNING`, `SECURITY`, `ERROR`, `AUDIT` | 100, 110, 120, 130, 140 |
-| `CRITICAL`, `ALERT`, `FATAL`, `EMERGENCY` | 150, 160, 170, 180 |
+| Levels                                              | Values                  |
+| --------------------------------------------------- | ----------------------- |
+| `NOTSET`, `TRACE`, `VERBOSE`, `DEBUG`, `LOG`        | 0, 10, 20, 30, 40       |
+| `INFO`, `NOTICE`, `SUCCESS`, `PERFORMANCE`, `EVENT` | 50, 60, 70, 80, 90      |
+| `FAIL`, `WARNING`, `SECURITY`, `ERROR`, `AUDIT`     | 100, 110, 120, 130, 140 |
+| `CRITICAL`, `ALERT`, `FATAL`, `EMERGENCY`           | 150, 160, 170, 180      |
 
-Для `debug`, `info`, `warning`, `error`, `fatal` и `exception` есть отдельные методы, остальные уровни передаются в `log()`. Можно завести [свои уровни](https://turboprint-logger.readthedocs.io/ru/latest/levels.html).
+`debug`, `info`, `warning`, `error`, `fatal` and `exception` have their own methods; other levels are passed to `log()`. You can also define [custom levels](https://turboprint-logger.readthedocs.io/en/latest/levels.html).
 
 ```python
 from turboprint_logger import Level, get_logger
 
 log = get_logger("shop")
-log.level.set(Level.DEBUG)  # понизить порог
-log.debug("Теперь видно")
+log.level.set(Level.DEBUG)  # lower the threshold
+log.debug("Visible now")
 
 with log.level.temporary(Level.ERROR):
-    log.info("Не выведется")
+    log.info("Will not be shown")
 ```
 
-## Логгеры
+## Loggers
 
-Точка в имени задаёт вложенность: `shop.api` — потомок `shop`. Фильтры и процессоры родителя действуют на потомка, обработчики не наследуются.
+A dot in the name sets nesting: `shop.api` is a child of `shop`. The parent's filters and processors apply to the child, handlers are not inherited.
 
 ```python
 from turboprint_logger import get_logger
@@ -87,11 +87,11 @@ log = get_logger("shop.api")
 print(log.parent.name)  # shop
 ```
 
-В имени разрешены латинские буквы, цифры и `_ . -`. Подробнее: [логгеры](https://turboprint-logger.readthedocs.io/ru/latest/loggers.html).
+Names may contain Latin letters, digits and `_ . -`. More: [loggers](https://turboprint-logger.readthedocs.io/en/latest/loggers.html).
 
-## Контекст, теги и флаги
+## Context, tags and flags
 
-Их задают логгеру (попадут во все записи) или одному вызову. Стандартный формат их не показывает, поэтому нужен свой шаблон.
+Set them on a logger (they go into every record) or on a single call. The default format does not show them, so you need your own template.
 
 ```python
 from turboprint_logger import get_logger
@@ -99,40 +99,40 @@ from turboprint_logger.formatters import SimpleFormatter
 from turboprint_logger.handlers import StreamHandler
 
 log = get_logger("orders")
-log.handlers.clear()  # убрать стандартный вывод, чтобы не было дублей
+log.handlers.clear()  # remove the default output to avoid duplicates
 log.handlers.add(
     StreamHandler(formatter=SimpleFormatter("${level_name}: ${message} ${context}"))
 )
 log.context.update(service="api")
 log.tags.add("backend")
 
-record = log.info("Заказ создан", context={"order_id": 15}, flags={"slow": False})
+record = log.info("Order created", context={"order_id": 15}, flags={"slow": False})
 print(sorted(record.tags))  # ['backend']
 ```
 
 ```text
-INFO: Заказ создан {'service': 'api', 'order_id': 15}
+INFO: Order created {'service': 'api', 'order_id': 15}
 ['backend']
 ```
 
-Подробнее: [контекст](https://turboprint-logger.readthedocs.io/ru/latest/context.html).
+More: [context](https://turboprint-logger.readthedocs.io/en/latest/context.html).
 
-## Обработчики
+## Handlers
 
-Обработчик решает, куда отправить запись.
+A handler decides where a record is sent.
 
-| Обработчик | Куда |
-| --- | --- |
-| `StreamHandler` | поток, по умолчанию stdout |
-| `BufferedStreamHandler` | поток, пачками |
-| `FileHandler` | файл |
-| `RotatingFileHandler` | файл с ротацией по размеру |
-| `TimedRotatingFileHandler` | файл с ротацией по времени |
-| `RoutedHandler` | разные обработчики по условиям |
-| `CallbackHandler` | ваша функция |
-| `NullHandler` | никуда |
+| Handler                    | Destination                                |
+| -------------------------- | ------------------------------------------ |
+| `StreamHandler`            | a stream, stdout by default                |
+| `BufferedStreamHandler`    | a stream, in batches                       |
+| `FileHandler`              | a file                                     |
+| `RotatingFileHandler`      | a file rotated by size                     |
+| `TimedRotatingFileHandler` | a file rotated by time                     |
+| `RoutedHandler`            | different handlers depending on conditions |
+| `CallbackHandler`          | your function                              |
+| `NullHandler`              | nowhere                                    |
 
-У обработчика могут быть свои `level`, `formatter` и `filters`.
+A handler can have its own `level`, `formatter` and `filters`.
 
 ```python
 from turboprint_logger import get_logger
@@ -143,67 +143,67 @@ log.handlers.add(
     RotatingFileHandler("logs/shop.log", max_bytes=1_000_000, backup_count=3)
 )
 
-log.info("Пишется и на экран, и в файл")
-log.shutdown()  # дописать и закрыть файл
+log.info("Written both to the screen and to the file")
+log.shutdown()  # flush and close the file
 ```
 
-Старые файлы по умолчанию сжимаются в `.gz`. Если в один файл пишут несколько процессов, добавьте `multiprocess=True`. Подробнее: [обработчики](https://turboprint-logger.readthedocs.io/ru/latest/handlers.html).
+Old files are compressed to `.gz` by default. If several processes write to one file, add `multiprocess=True`. More: [handlers](https://turboprint-logger.readthedocs.io/en/latest/handlers.html).
 
-## Форматтеры
+## Formatters
 
-| Форматтер | Результат |
-| --- | --- |
-| `SimpleFormatter` | строка по шаблону, можно цветную (`colored=True`) |
-| `PlainFormatter` | только текст сообщения и traceback |
-| `RegexFormatter` | текст с заменой по регулярному выражению |
-| `JSONFormatter`, `YAMLFormatter`, `HTMLFormatter` | поля записи |
-| `CallbackFormatter` | результат вашей функции |
+| Formatter                                         | Result                                                            |
+| ------------------------------------------------- | ----------------------------------------------------------------- |
+| `SimpleFormatter`                                 | a line built from a template, optionally colored (`colored=True`) |
+| `PlainFormatter`                                  | only the message text and traceback                               |
+| `RegexFormatter`                                  | text with a regular expression replacement                        |
+| `JSONFormatter`, `YAMLFormatter`, `HTMLFormatter` | record fields                                                     |
+| `CallbackFormatter`                               | the result of your function                                       |
 
-В шаблоне доступны `${date}`, `${time}`, `${logger_name}`, `${level_name}`, `${level_emoji}`, `${message}`, `${context}`, `${tags}`, `${flags}`, `${file}`, `${function}`, `${line}` и [другие](https://turboprint-logger.readthedocs.io/ru/latest/formatters.html).
+Templates support `${date}`, `${time}`, `${logger_name}`, `${level_name}`, `${level_emoji}`, `${message}`, `${context}`, `${tags}`, `${flags}`, `${file}`, `${function}`, `${line}` and [more](https://turboprint-logger.readthedocs.io/en/latest/formatters.html).
 
 ```python
 from turboprint_logger import get_logger
 from turboprint_logger.formatters import JSONFormatter
 
-record = get_logger("app").info("привет", context={"id": 1})
+record = get_logger("app").info("hello", context={"id": 1})
 formatter = JSONFormatter(include=["message", "context"], rename={"message": "msg"})
-print(formatter.format(record))  # поля msg и context
+print(formatter.format(record))  # fields msg and context
 ```
 
-## Фильтры
+## Filters
 
-Фильтр решает, пропустить ли запись. Добавляется к логгеру или обработчику.
+A filter decides whether a record passes. It is added to a logger or a handler.
 
-| По чему отбирают | Фильтры |
-| --- | --- |
-| уровень, имя, поля записи | `LevelFilter`, `NameFilter`, `AttributeFilter`, `RegexFilter` |
-| теги, флаги, контекст, исключение | `TagFilter`, `FlagFilter`, `ContextFilter`, `ExceptionFilter` |
-| частота и повторы | `RateLimitFilter`, `CooldownFilter`, `SamplingFilter`, `DeduplicationFilter` |
-| время, своя логика | `TimeFilter`, `CallbackFilter`, `CompositeFilter` |
+| Selects by                      | Filters                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| level, name, record fields      | `LevelFilter`, `NameFilter`, `AttributeFilter`, `RegexFilter`                |
+| tags, flags, context, exception | `TagFilter`, `FlagFilter`, `ContextFilter`, `ExceptionFilter`                |
+| frequency and repeats           | `RateLimitFilter`, `CooldownFilter`, `SamplingFilter`, `DeduplicationFilter` |
+| time, custom logic              | `TimeFilter`, `CallbackFilter`, `CompositeFilter`                            |
 
 ```python
 from turboprint_logger import get_logger
 from turboprint_logger.filters import RegexFilter
 
 log = get_logger("payments")
-log.filters.add(RegexFilter("оплата.*"))  # шаблон для всей строки
-log.info("Оплата прошла")  # выведется
-log.info("Пинг")           # отброшено
+log.filters.add(RegexFilter("payment.*"))  # pattern for the whole string
+log.info("Payment completed")  # shown
+log.info("Ping")               # dropped
 ```
 
-Подробнее: [фильтры](https://turboprint-logger.readthedocs.io/ru/latest/filters.html).
+More: [filters](https://turboprint-logger.readthedocs.io/en/latest/filters.html).
 
-## Процессоры
+## Processors
 
-Процессор изменяет запись до вывода.
+A processor modifies a record before output.
 
-| Процессор | Что делает |
-| --- | --- |
-| `SecurityProcessor` | маскирует пароли и токены |
-| `FieldsProcessor` | добавляет, переименовывает и удаляет поля контекста |
-| `MessageContextProcessor` | подставляет значения в `${...}` в тексте |
-| `TimestampProcessor` | добавляет время в контекст |
-| `CallbackProcessor` | вызывает ваши функции |
+| Processor                 | What it does                                    |
+| ------------------------- | ----------------------------------------------- |
+| `SecurityProcessor`       | masks passwords and tokens                      |
+| `FieldsProcessor`         | adds, renames and removes context fields        |
+| `MessageContextProcessor` | substitutes values into `${...}` in the message |
+| `TimestampProcessor`      | adds the time to the context                    |
+| `CallbackProcessor`       | calls your functions                            |
 
 ```python
 from turboprint_logger import get_logger
@@ -212,22 +212,22 @@ from turboprint_logger.processors import SecurityProcessor
 log = get_logger("auth")
 log.processors.add(SecurityProcessor())
 
-record = log.info("вход", context={"login": "anna", "password": "secret"})
+record = log.info("login", context={"login": "anna", "password": "secret"})
 print(dict(record.context))  # {'login': 'anna', 'password': '******'}
 ```
 
-> Секреты передавайте через `context`: в тексте сообщения распознаются не все варианты записи.
+> Pass secrets through `context`: not every notation is recognized in the message text.
 
-Подробнее: [процессоры](https://turboprint-logger.readthedocs.io/ru/latest/processors.html).
+More: [processors](https://turboprint-logger.readthedocs.io/en/latest/processors.html).
 
-## Декораторы
+## Decorators
 
-| Декоратор | Что пишет в лог |
-| --- | --- |
-| `timed` | время выполнения |
-| `event` | вход, выход и ошибки функции |
-| `retry` | попытки повторного вызова |
-| `deprecated` | предупреждение об устаревшей функции |
+| Decorator    | What it logs                          |
+| ------------ | ------------------------------------- |
+| `timed`      | execution time                        |
+| `event`      | function entry, exit and errors       |
+| `retry`      | retry attempts                        |
+| `deprecated` | a warning about a deprecated function |
 
 ```python
 from turboprint_logger.decorators import retry, timed
@@ -242,11 +242,11 @@ def fetch():
 fetch()
 ```
 
-Если не помогла ни одна попытка, `retry` выбрасывает `RetryLimitExceededError`. `event` записывает аргументы и результат целиком, и `SecurityProcessor` может не распознать в них секреты. Подробнее: [декораторы](https://turboprint-logger.readthedocs.io/ru/latest/decorators.html).
+If every attempt fails, `retry` raises `RetryLimitExceededError`. `event` records arguments and the result in full, and `SecurityProcessor` may not recognize secrets in them. More: [decorators](https://turboprint-logger.readthedocs.io/en/latest/decorators.html).
 
-## Настройка из файла
+## Configuration from a file
 
-`logging.yaml` (нужен `pyyaml`; JSON работает без него):
+`logging.yaml` (requires `pyyaml`; JSON works without it):
 
 ```yaml
 loggers:
@@ -264,14 +264,14 @@ loggers:
 from turboprint_logger import ConfigManager, get_logger
 
 ConfigManager().load_file("logging.yaml")
-get_logger("app").debug("настроено из файла")
+get_logger("app").debug("configured from a file")
 ```
 
-Подробнее: [конфигурация](https://turboprint-logger.readthedocs.io/ru/latest/configuration.html).
+More: [configuration](https://turboprint-logger.readthedocs.io/en/latest/configuration.html).
 
-## Контейнеры
+## Containers
 
-Контейнер — отдельное дерево логгеров со своими настройками, удобен для библиотек и тестов. У нового контейнера нет обработчиков.
+A container is a separate logger tree with its own settings, handy for libraries and tests. A new container has no handlers.
 
 ```python
 from turboprint_logger import get_container
@@ -279,14 +279,14 @@ from turboprint_logger.handlers import StreamHandler
 
 box = get_container("service")
 box.defaults.handlers.add(StreamHandler())
-box.get_logger("api").info("готов")
+box.get_logger("api").info("ready")
 ```
 
-Подробнее: [контейнеры](https://turboprint-logger.readthedocs.io/ru/latest/containers.html).
+More: [containers](https://turboprint-logger.readthedocs.io/en/latest/containers.html).
 
-## Стандартный `logging` и плагины
+## Standard `logging` and plugins
 
-`install_adapter` только считает сообщения стандартного `logging`. Чтобы переслать их в TurboPrint, нужен небольшой мост:
+`install_adapter` only counts messages from the standard `logging`. To forward them to TurboPrint you need a small bridge:
 
 ```python
 import logging
@@ -304,10 +304,10 @@ class Forward(logging.Handler):
 
 
 logging.getLogger().addHandler(Forward())
-logging.getLogger("lib").warning("переслано")
+logging.getLogger("lib").warning("forwarded")
 ```
 
-Свои фильтры, форматтеры, обработчики и процессоры можно зарегистрировать по имени и использовать в конфиге:
+You can register your own filters, formatters, handlers and processors by name and use them in a config:
 
 ```python
 from turboprint_logger.core.plugins import register_filter
@@ -323,43 +323,43 @@ class MinLength(Filter):
         return len(record.message) >= self.size
 ```
 
-Подробнее: [интеграции и плагины](https://turboprint-logger.readthedocs.io/ru/latest/integrations.html).
+More: [integrations and plugins](https://turboprint-logger.readthedocs.io/en/latest/integrations.html).
 
-## Командная строка
+## Command line
 
 ```bash
 pip install "TurboPrint-Logger[cli]"
 
-tp version        # версии библиотеки и CLI
-tp demo levels    # таблица уровней
-tp watch          # зависимости пакета
+tp version        # library and CLI versions
+tp demo levels    # table of levels
+tp watch          # package dependencies
 ```
 
-`tp config` работает с файлами конфигурации: создаёт, проверяет, сравнивает и объединяет их, переносит настройки из `logging`.
+`tp config` works with configuration files: it creates, validates, compares and merges them, and migrates settings from `logging`.
 
 ```bash
 tp config generate prod --out logging.json
 tp config validate logging.json
 ```
 
-Подробнее: [CLI](https://turboprint-logger.readthedocs.io/ru/latest/cli.html).
+More: [CLI](https://turboprint-logger.readthedocs.io/en/latest/cli.html).
 
-## Что стоит знать заранее
+## Good to know
 
-* `get_logger(__name__)` в запускаемом файле вызовет ошибку: имя `__main__` недопустимо.
-* `${...}` в файле конфигурации читается как переменная окружения: в шаблонах форматтеров пишите `$${message}`.
-* `context` и `flags` логгера не видны в новых потоках.
-* `globals.formatter` не используется: задавайте форматтер обработчику или логгеру.
-* Traceback кэшируется в записи: `add_note()` после первого форматирования в вывод не попадёт.
+* `get_logger(__name__)` in the file you run raises an error: the name `__main__` is not allowed.
+* `${...}` in a configuration file is read as an environment variable: in formatter templates write `$${message}`.
+* A logger's `context` and `flags` are not visible in new threads.
+* `globals.formatter` is not used: set the formatter on a handler or a logger.
+* The traceback is cached in the record: `add_note()` after the first formatting will not appear in the output.
 
-Полный список: [известные проблемы и ограничения](https://turboprint-logger.readthedocs.io/ru/latest/known-issues.html).
+Full list: [known issues and limitations](https://turboprint-logger.readthedocs.io/en/latest/known-issues.html).
 
-## Разработка
+## Development
 
 ```bash
 uv sync --all-groups --all-extras
-nox -s lint                   # ruff и ty
-nox -s docs                   # документация Sphinx
+nox -s lint                   # ruff and ty
+nox -s docs                   # Sphinx documentation
 ```
 
-Подробнее: [руководство разработчика](https://turboprint-logger.readthedocs.io/ru/latest/development.html) и [словарь терминов](https://turboprint-logger.readthedocs.io/ru/latest/glossary.html).
+More: [developer guide](https://turboprint-logger.readthedocs.io/en/latest/development.html) and [glossary](https://turboprint-logger.readthedocs.io/en/latest/glossary.html).
