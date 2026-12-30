@@ -61,7 +61,7 @@ def _add(node: Tree, name: str, depth: int, path: frozenset[str]) -> None:
 @app.callback(invoke_without_command=True)
 def watch(
     *,
-    depth: Annotated[int, Option(min=1, help="глубина дерева")] = 1,
+    depth: Annotated[int, Option(ge=1, help="глубина дерева")] = 1,
     show_all: Annotated[
         bool, Option("--all", help="показать extras и необязательные пакеты")
     ] = False,

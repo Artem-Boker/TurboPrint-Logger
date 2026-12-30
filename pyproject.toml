@@ -30,7 +30,7 @@ dependencies = [
 [project.optional-dependencies]
 cli = [
     "rich>=15.0.0",
-    "typer>=0.33.0",
+    "typer>=0.34.0",
 ]
 
 [dependency-groups]

@@ -2,12 +2,13 @@
 
 Это **внутренний** API из `managers/_mixins.py`: он может измениться.
 
-| Класс | Возможности |
-| ----- | ----------- |
-| `CollectionMixin` | список: `get`, `add`, `remove`, `clear`, `copy`, `len`, `in`, индекс, перебор |
-| `ItemMixin` | одно значение: `get`, `set`, `copy`, значение `default` |
-| `MappingMixin` | словарь: `get`, `update`, `clear`, `copy`, `keys`, `values`, `items`, `len`, `in`, `[ключ]`, перебор пар |
-| `TemporaryMixin` | временная замена: `temporary(...)` |
+| Класс             | Возможности                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `CollectionMixin` | список: `get`, `add`, `remove`, `clear`, `copy`, `len`, `in`, индекс, перебор                            |
+| `ItemMixin`       | одно значение: `get`, `set`, `copy`, значение `default`                                                  |
+| `MappingMixin`    | словарь: `get`, `update`, `clear`, `copy`, `keys`, `values`, `items`, `len`, `in`, `[ключ]`, перебор пар |
+| `TemporaryMixin`  | временная замена: `temporary(...)`                                                                       |
+| `MappingMixin`    | словарь: `get`, `update`, `clear`, `copy`, `keys`, `values`, `items`, `len`, `in`, `[key]`, перебор пар  |
 
 ```python
 from turboprint_logger.managers._mixins import (

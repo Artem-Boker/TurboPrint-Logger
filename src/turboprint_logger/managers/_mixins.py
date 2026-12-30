@@ -4,14 +4,13 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock, RLock
-from typing import Any, Self, TypeVar
+from typing import Any
 
 from turboprint_logger.exceptions.state import ItemNotFoundError, TemporaryMixinError
 from turboprint_logger.exceptions.validation import InvalidNameException
 from turboprint_logger.translate import t
 
 __all__ = ("CollectionMixin", "ItemMixin", "MappingMixin", "TemporaryMixin")
-T = TypeVar("T")
 _MISSING = object()
 
 
@@ -82,7 +81,7 @@ class TemporaryMixin[T]:
             self._override.reset(token)
 
 
-class CollectionMixin(TemporaryMixin[T]):
+class CollectionMixin[T](TemporaryMixin[T]):
     __slots__ = ("_base", "_lock", "_override")
     _items = _Overridable()
 
@@ -148,7 +147,7 @@ class CollectionMixin(TemporaryMixin[T]):
         return f"{self.__class__.__name__}(items={self._items!r})"
 
 
-class ItemMixin(TemporaryMixin[T]):
+class ItemMixin[T](TemporaryMixin[T]):
     __slots__ = ("_base", "_lock", "_override")
     _item = _Overridable()
     default: T
@@ -227,10 +226,10 @@ class MappingMixin[V](TemporaryMixin[dict[str, V]]):
         finally:
             self._var.reset(token)
 
-    def copy(self) -> Self:
-        return type(self)(**self._data())
+    def copy(self) -> MappingMixin:
+        return type(self)(**self._data())  # ty: ignore[invalid-argument-type]
 
-    def __copy__(self) -> Self:
+    def __copy__(self) -> MappingMixin:
         return self.copy()
 
     def __len__(self) -> int:
