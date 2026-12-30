@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from sys import stdout as default_output
+import sys
+from contextlib import suppress
 from threading import RLock, Timer
 from typing import TextIO
+from weakref import ReferenceType, finalize, ref
 
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
@@ -19,8 +21,20 @@ from turboprint_logger.utils.std import write_error
 __all__ = ("BufferedStreamHandler",)
 
 
+def _flush_buffer(stream: TextIO, buffer: list[str], lock: RLock) -> None:
+    with lock, suppress(Exception):
+        if buffer:
+            stream.write("\n".join(buffer) + "\n")
+            stream.flush()
+            buffer.clear()
+
+
+def _timer_flush(handler_ref: ReferenceType[BufferedStreamHandler]) -> None:
+    if (handler := handler_ref()) is not None:
+        handler._on_timer_flush()
+
+
 class BufferedStreamHandler(Handler):
-    # Публичный конструктор: позиционные параметры — часть заявленного API.
     __slots__ = (
         "_closed",
         "_lock",
@@ -33,7 +47,7 @@ class BufferedStreamHandler(Handler):
 
     def __init__(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
         self,
-        stream: TextIO = default_output,
+        stream: TextIO | None = None,
         buffer_size: int = 1_000,
         flush_interval: float = 60,
         level: LevelType = Level.NOTSET,
@@ -41,10 +55,11 @@ class BufferedStreamHandler(Handler):
         filters: list[Filter] | None = None,
     ) -> None:
         super().__init__(level, formatter, filters)
-        if not callable(getattr(stream, "write", None)):
+        self.stream = stream or sys.stdout
+        if not callable(getattr(self.stream, "write", None)):
             msg = t("handlers.stream_missing_method", method="write")
             raise InvalidStreamError(msg)
-        if not callable(getattr(stream, "flush", None)):
+        if not callable(getattr(self.stream, "flush", None)):
             msg = t("handlers.stream_missing_method", method="flush")
             raise InvalidStreamError(msg)
         if not isinstance(buffer_size, int):
@@ -59,13 +74,13 @@ class BufferedStreamHandler(Handler):
         if flush_interval <= 0:
             msg = t("common.must_be_positive", name="flush_interval")
             raise InvalidStreamFlushIntervalError(msg)
-        self.stream = stream
         self.buffer: list[str] = []
         self.buffer_size = buffer_size
         self.flush_interval = flush_interval
         self._timer: Timer | None = None
         self._closed = False
         self._lock = RLock()
+        finalize(self, _flush_buffer, self.stream, self.buffer, self._lock)
         self._schedule_flush()
 
     def _schedule_flush(self) -> None:
@@ -75,7 +90,7 @@ class BufferedStreamHandler(Handler):
             if self._timer is not None:
                 self._timer.cancel()
                 self._timer = None
-            timer = Timer(interval=self.flush_interval, function=self._on_timer_flush)
+            timer = Timer(self.flush_interval, _timer_flush, args=(ref(self),))
             timer.daemon = True
             self._timer = timer
             timer.start()

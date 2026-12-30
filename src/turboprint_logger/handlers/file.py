@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from threading import RLock, Timer
 from typing import IO
+from weakref import ReferenceType, ref
 
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
@@ -19,6 +20,12 @@ from turboprint_logger.translate import t
 from turboprint_logger.utils.std import write_error
 
 __all__ = ("FileHandler",)
+
+
+def _timer_flush(handler_ref: ReferenceType[FileHandler]) -> None:
+    if (handler := handler_ref()) is not None:
+        handler.flush()
+        handler._schedule_flush()
 
 
 class FileHandler(Handler):
@@ -87,10 +94,7 @@ class FileHandler(Handler):
                 return
             if self._timer is not None:
                 self._timer.cancel()
-            timer = Timer(
-                interval=self.flush_interval,
-                function=lambda: (self.flush(), self._schedule_flush()),
-            )
+            timer = Timer(self.flush_interval, _timer_flush, args=(ref(self),))
             timer.daemon = True
             self._timer = timer
             timer.start()

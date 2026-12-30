@@ -18,16 +18,33 @@ _DEFAULT_FIELD_PATTERNS = [
     r"password$",
     r"secret$",
     r"token$",
+    r"apikey$",
+    r"пароль$",
 ]
+_QUOTED = r""""(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'"""
 _PAIR = re_compile(
     r"""(?<![\w.-])(?P<key>[^\W\d][\w.-]*)(?=(?P<sep>["']?[ \t]*[:=][ \t]*"""
     r"""(?:(?:Bearer|Basic|Token)[ \t]+)?)"""
-    r"""(?P<value>"[^"\n]*"|'[^'\n]*'|\$\{\w*\}|[^\s,;&"'<>()\[\]{}]+))""",
+    rf"""(?P<value>[bru]?(?:{_QUOTED})|\$\{{\w*\}}|\[[^\]\n]*\]|\([^)\n]*\)"""
+    r"""|[^\s,;"'<>()\[\]{}]+))""",
+    IGNORECASE,
+)
+# --password hunter2
+_CLI_FLAG = re_compile(
+    rf"""(?<!\S)--?(?P<key>[^\W\d][\w-]*)[ \t]+(?P<value>{_QUOTED}|[^\s"'-]\S*)"""
+)
+# <password>hunter2</password>
+_XML = re_compile(r"<(?P<key>[\w.-]+)>(?P<value>[^<\n]+)</(?P=key)>")
+_AUTH_HEADER = re_compile(
+    r"""\bAuthorization["']?[ \t]*[:=][ \t]*["']?"""
+    r"""(?:Basic|Token|ApiKey)[ \t]+([^\s"',;]+)""",
     IGNORECASE,
 )
 _BEARER = re_compile(r"\bBearer[ \t]+(?=[\w~+/=-]*[\d.])([\w.~+/=-]{8,})", IGNORECASE)
 _CACHE_LIMIT = 1024
-_URL_PASSWORD = re_compile(r"://[^/\s:@]*:([^/\s@]+)@")
+_CAMEL = re_compile(r"(?<=[a-z0-9])(?=[A-Z])")
+# до последней @: в пароле может быть сама @
+_URL_PASSWORD = re_compile(r"://[^/\s:@?#]*:([^/\s?#]+)@")
 
 
 class SecurityProcessor(Processor):
@@ -71,24 +88,29 @@ class SecurityProcessor(Processor):
     def _is_sensitive(self, key: str) -> bool:
         result = self._cache.get(key)
         if result is None:
-            variants = {key, key.replace("-", "_")}
+            variants = {key, key.replace("-", "_"), _CAMEL.sub("_", key)}
             result = any(p.search(v) for p in self._compiled_patterns for v in variants)
             if len(self._cache) < _CACHE_LIMIT:
                 self._cache[key] = result
         return result
 
     def mask_text(self, text: str) -> str:
-        if "=" not in text and ":" not in text and "bearer" not in text.lower():
+        if not any(c in text for c in "=:<-") and "bearer" not in text.lower():
             return text
         spans: list[tuple[int, int]] = []
         match: Match[str]
-        for match in _PAIR.finditer(text):
-            if self._is_sensitive(match["key"]):
+        for pattern in (_PAIR, _CLI_FLAG, _XML):
+            for match in pattern.finditer(text):
+                if not self._is_sensitive(match["key"]):
+                    continue
                 start, end = match.span("value")
-                if match["value"][0] in "\"'":
-                    start, end = start + 1, end - 1
+                value = match["value"]
+                if value[-1] in "\"'" and (quote := value.find(value[-1])) <= 1:
+                    start, end = start + quote + 1, end - 1
+                elif text[: match.start("key")].endswith(("?", "&")):
+                    end = start + len(value.split("&", 1)[0])
                 spans.append((start, end))
-        for pattern in (_BEARER, _URL_PASSWORD):
+        for pattern in (_AUTH_HEADER, _BEARER, _URL_PASSWORD):
             spans.extend(m.span(1) for m in pattern.finditer(text))
         chars = list(text)
         for start, end in spans:

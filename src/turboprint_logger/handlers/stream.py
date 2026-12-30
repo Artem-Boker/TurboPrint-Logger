@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import sys
-from sys import stdout as default_output
 from threading import RLock
 from typing import TextIO
 
@@ -20,18 +19,18 @@ class StreamHandler(Handler):
 
     def __init__(
         self,
-        stream: TextIO = default_output,
+        stream: TextIO | None = None,
         level: LevelType = Level.NOTSET,
         formatter: Formatter | None = None,
         filters: list[Filter] | None = None,
         end: str = "\n",
     ) -> None:
         super().__init__(level, formatter, filters)
-        if not callable(getattr(stream, "write", None)):
+        self.stream = stream or sys.stdout
+        if not callable(getattr(self.stream, "write", None)):
             msg = t("handlers.stream_missing_method", method="write")
             raise InvalidStreamError(msg)
         self.end = end
-        self.stream = stream
         self._closed = False
         self._lock = RLock()
 

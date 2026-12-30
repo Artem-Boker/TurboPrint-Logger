@@ -39,7 +39,8 @@ class RateLimitFilter(Filter):
             raise InvalidRateLimitError(msg)
         self.rate = rate
         self.per = per
-        self.capacity = burst if burst is not None and burst > 0 else rate
+        capacity = burst if burst is not None and burst > 0 else rate
+        self.capacity = max(1.0, capacity)
         self.key = key
         self._buckets: dict[str, tuple[float, float]] = {}
         self._lock = Lock()

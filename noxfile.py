@@ -20,7 +20,7 @@ CACHE_DIRS = [
     ".ruff_cache",
     ".benchmarks",
 ]
-BUILD_DIRS = ["build", "dist", "docs/_build"]
+BUILD_DIRS = ["build", "docs/_build"]
 
 
 @session(uv_groups=["tests"])

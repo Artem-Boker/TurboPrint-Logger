@@ -13,10 +13,12 @@ from typing import Literal
 from turboprint_logger.core.levels import Level, LevelType
 from turboprint_logger.core.record import Record
 from turboprint_logger.exceptions.handlers import InvalidWhenError
+from turboprint_logger.handlers._multiprocess import read_state, write_state
 from turboprint_logger.handlers._validation import check_rotation_limit
 from turboprint_logger.handlers.file import FileHandler
 from turboprint_logger.interfaces import Filter, Formatter
 from turboprint_logger.translate import t
+from turboprint_logger.utils.filelock import file_lock
 
 __all__ = ("TimedRotatingFileHandler",)
 
@@ -28,6 +30,7 @@ class TimedRotatingFileHandler(FileHandler):
         "backup_count",
         "compress",
         "interval",
+        "multiprocess",
         "when",
     )
 
@@ -46,12 +49,14 @@ class TimedRotatingFileHandler(FileHandler):
         when: Literal["S", "M", "H", "D", "MIDNIGHT", "W"] = "H",
         interval: int = 1,
         backup_count: int = 1,
+        multiprocess: bool = False,
     ) -> None:
         check_rotation_limit("backup_count", backup_count)
         path = Path(file_path)
         mtime = None
         if path.is_file() and path.stat().st_size:
             mtime = path.stat().st_mtime
+        self.multiprocess = multiprocess
         super().__init__(
             file_path=file_path,
             level=level,
@@ -68,6 +73,9 @@ class TimedRotatingFileHandler(FileHandler):
         self.backup_count = backup_count
         self._rotation_seconds = self._get_rotation_seconds()
         self._rollover_at = self._compute_rollover(mtime)
+        if multiprocess:
+            self._release_file()
+            self.mode = "a"
 
     def _get_rotation_seconds(self) -> int:
         multipliers = {
@@ -102,9 +110,7 @@ class TimedRotatingFileHandler(FileHandler):
 
     def _rotated_path(self, number: int) -> Path:
         path = Path(self.file_path)
-        suffixes = path.suffixes
-        stem = path.name.removesuffix("".join(suffixes)) if suffixes else path.name
-        new_name = f"{stem}.{number}{''.join(suffixes)}"
+        new_name = f"{path.stem}.{number}{path.suffix}"
         return path.parent / new_name
 
     @staticmethod
@@ -144,8 +150,46 @@ class TimedRotatingFileHandler(FileHandler):
                     with suppress(OSError):
                         compressed_path.unlink(missing_ok=True)
 
+    def _schedule_flush(self) -> None:
+        if not self.multiprocess:
+            super()._schedule_flush()
+
+    def reopen(self) -> None:
+        if not self.multiprocess:
+            super().reopen()
+            return
+        with self._lock:
+            self._closed = False
+
+    def _release_file(self) -> None:
+        if self._file and not self._file.closed:
+            self._file.close()
+        self._file = None
+
+    def _append(self, line: str) -> None:
+        self._open_file()
+        try:
+            self._file.write(line)  # ty: ignore[missing-union-attribute]
+        finally:
+            self._release_file()
+
+    def _write_shared(self, record: Record) -> None:
+        formatter = self.formatter or record.logger.formatter.get()
+        line = formatter.format(record) + self.separator
+        with file_lock(Path(self.file_path)) as fd:
+            state = read_state(fd)
+            self._rollover_at = state[0] if state else self._rollover_at
+            if self._should_rotate():
+                self._rotate()
+                self._rollover_at = self._compute_rollover()
+            self._append(line)
+            write_state(fd, self._rollover_at)
+
     def _write(self, record: Record) -> None:
         with self._lock:
+            if self.multiprocess:
+                self._write_shared(record)
+                return
             if self._should_rotate():
                 self.close()
                 self._rotate()

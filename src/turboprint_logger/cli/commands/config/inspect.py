@@ -1,10 +1,17 @@
 from __future__ import annotations
 
-from typer import Typer
+__all__ = ()
 
-from turboprint_logger.cli.base import not_ready
+from pathlib import Path
 
-__all__ = ("app",)
+from typer import echo
 
-app = Typer(help="анализ")
-not_ready(app)
+from ._common import fail, load, loggers_of, masked, render
+
+
+def run(file: Path, logger: str) -> None:
+    """Настройки одного логгера."""
+    loggers = loggers_of(load(file))
+    if logger not in loggers:
+        fail(f"Нет логгера {logger}. Есть: {', '.join(loggers)}")
+    echo(render(masked({logger: loggers[logger]}), "json"), nl=False)

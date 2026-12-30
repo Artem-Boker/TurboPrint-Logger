@@ -1,10 +1,14 @@
 from __future__ import annotations
 
-from typer import Typer
+__all__ = ()
 
-from turboprint_logger.cli.base import not_ready
+from pathlib import Path
 
-__all__ = ("app",)
+from typer import echo
 
-app = Typer(help="отображение")
-not_ready(app)
+from ._common import load, masked, render
+
+
+def run(file: Path, *, to: str = "json") -> None:
+    """Показать конфиг после подстановки переменных (секреты скрыты)."""
+    echo(render(masked(load(file)), to), nl=False)

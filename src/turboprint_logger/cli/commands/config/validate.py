@@ -1,10 +1,16 @@
 from __future__ import annotations
 
-from typer import Typer
+__all__ = ()
 
-from turboprint_logger.cli.base import not_ready
+from pathlib import Path
 
-__all__ = ("app",)
+from typer import echo
 
-app = Typer(help="валидация")
-not_ready(app)
+from ._common import check, fail, load
+
+
+def run(file: Path) -> None:
+    """Проверить конфиг, ничего не создавая."""
+    if errors := check(load(file)):
+        fail("\n".join(errors))
+    echo("OK")

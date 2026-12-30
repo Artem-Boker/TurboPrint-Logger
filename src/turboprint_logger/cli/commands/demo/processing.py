@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import re
-import sys
 from collections.abc import Callable, Iterable
+from contextlib import redirect_stderr
 from io import StringIO
 from typing import Annotated, Any, Literal
 
@@ -188,11 +188,8 @@ def _setting_logger(
 def processing(*, update_record: Annotated[bool, Option(help="")] = False) -> None:
     io = StringIO()
 
-    default_stderr = sys.stderr
-    sys.stderr = io
-    with LocaleManager.temporary("en"):
+    with redirect_stderr(io), LocaleManager.temporary("en"):
         _setting_logger(update_record, False, None).info("test")  # ruff: ignore[boolean-positional-value-in-call]
-    sys.stderr = default_stderr
 
     io.flush()
     io.seek(0)
@@ -208,7 +205,5 @@ def processing(*, update_record: Annotated[bool, Option(help="")] = False) -> No
         if match not in matched_only:
             matched_only.append(" ".join(match))
 
-    default_stderr = sys.stderr
-    sys.stderr = io
-    _setting_logger(update_record, True, matched_only).info("test")  # ruff: ignore[boolean-positional-value-in-call]
-    sys.stderr = default_stderr
+    with redirect_stderr(io):
+        _setting_logger(update_record, True, matched_only).info("test")  # ruff: ignore[boolean-positional-value-in-call]

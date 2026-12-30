@@ -75,7 +75,7 @@ class FlagsManager(TemporaryMixin[dict[str, bool]]):
     def __delitem__(self, key: str) -> None:
         with self._lock:
             key = normalize_flag_key(key)
-            current = self._var.get()
+            current = self._var.get().copy()
             if key not in current:
                 raise ItemNotFoundError(t("managers.item_not_found", name=key))
             current.pop(key)

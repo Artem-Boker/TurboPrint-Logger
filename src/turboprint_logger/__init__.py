@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from contextlib import suppress as __suppress
+from contextlib import suppress
+
+from colorama import just_fix_windows_console
 
 from . import decorators, filters, formatters, handlers, processors
 from .core import (
@@ -11,11 +13,12 @@ from .core import (
     Logger,
     Record,
     get_default_container,
+    plugins,
 )
-from .core import plugins as __plugins
-from .exceptions.core import PluginAlreadyRegisteredError as __PARE
+from .exceptions.core import PluginAlreadyRegisteredError
 from .integrations.logging import LoggingAdapter, install_adapter
 from .managers import ConfigManager, LocaleManager
+from .utils.context import in_current_context
 
 get_logger = Logger.get_logger  # ruff: ignore[non-empty-init-module]
 get_container = Container.get_container  # ruff: ignore[non-empty-init-module]
@@ -37,6 +40,7 @@ __all__ = (
     "get_default_container",
     "get_logger",
     "handlers",
+    "in_current_context",
     "install_adapter",
     "processors",
 )
@@ -51,11 +55,12 @@ def __register_from_package(package, registry_func) -> None:  # ruff: ignore[non
         cls = getattr(package, name)
         if not isinstance(cls, type):
             continue
-        with __suppress(__PARE):
+        with suppress(PluginAlreadyRegisteredError):
             registry_func(name)(cls)
 
 
-__register_from_package(filters, __plugins.register_filter)  # ruff: ignore[non-empty-init-module]
-__register_from_package(formatters, __plugins.register_formatter)  # ruff: ignore[non-empty-init-module]
-__register_from_package(handlers, __plugins.register_handler)  # ruff: ignore[non-empty-init-module]
-__register_from_package(processors, __plugins.register_processor)  # ruff: ignore[non-empty-init-module]
+just_fix_windows_console()  # ruff: ignore[non-empty-init-module]
+__register_from_package(filters, plugins.register_filter)  # ruff: ignore[non-empty-init-module]
+__register_from_package(formatters, plugins.register_formatter)  # ruff: ignore[non-empty-init-module]
+__register_from_package(handlers, plugins.register_handler)  # ruff: ignore[non-empty-init-module]
+__register_from_package(processors, plugins.register_processor)  # ruff: ignore[non-empty-init-module]

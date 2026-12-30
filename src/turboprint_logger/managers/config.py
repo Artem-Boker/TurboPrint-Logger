@@ -35,7 +35,9 @@ get_env = environ.get
 type _ParserFunc = Callable[[str], dict[str, Any]]
 type _ElementType = Literal["formatter", "filter", "handler", "processor"]
 _MAX_CONFIG_BYTES = 10 * 1024 * 1024  # 10 mb
-_ENV_PATTERN = re_compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::([^}]*))?\}")
+_ENV_PATTERN = re_compile(
+    r"\$(?P<escaped>\$\{[^}]*\})|\$\{([A-Za-z_][A-Za-z0-9_]*)(?::([^}]*))?\}"
+)
 _EXACT_ENV_PATTERN = re_compile(r"^\$\{([A-Za-z_][A-Za-z0-9_]*)(?::([^}]*))?\}$")
 _GETTERS: dict[str, Callable[[str], Any]] = {
     "formatter": get_formatter,
@@ -426,6 +428,9 @@ class _Environ:
         lowered = raw.strip().lower()
         if lowered in {"true", "false"}:
             return lowered == "true"
+        digits = raw.strip().lstrip("+-")
+        if len(digits) > 1 and digits[0] == "0" and digits[1].isdigit():
+            return raw
         with suppress(ValueError):
             return int(raw.strip())
         with suppress(ValueError):
@@ -458,7 +463,9 @@ class _Environ:
             )
 
         def _replace(match: re_Match[str]) -> str:
-            var_name, default = match.group(1), match.group(2)
+            if escaped := match["escaped"]:
+                return escaped
+            var_name, default = match.group(2), match.group(3)
             return str(cls._resolve_token(var_name, default))
 
         return _ENV_PATTERN.sub(_replace, value)
