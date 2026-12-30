@@ -1,16 +1,16 @@
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock, RLock
-from typing import TypeVar
+from typing import Any, Self, TypeVar
 
-from turboprint_logger.exceptions.state import TemporaryMixinError
+from turboprint_logger.exceptions.state import ItemNotFoundError, TemporaryMixinError
+from turboprint_logger.exceptions.validation import InvalidNameException
 from turboprint_logger.translate import t
-from turboprint_logger.utils.normalizers import normalize_context_key
 
-__all__ = ("CollectionMixin", "ItemMixin", "TemporaryMixin")
+__all__ = ("CollectionMixin", "ItemMixin", "MappingMixin", "TemporaryMixin")
 T = TypeVar("T")
 _MISSING = object()
 
@@ -34,7 +34,7 @@ class TemporaryMixin[T]:
     _override: ContextVar
 
     @contextmanager
-    def temporary(  # ruff: ignore[missing-return-annotation-for-private-function, complex-structure, too-many-branches]
+    def temporary(  # ruff: ignore[missing-return-annotation-for-private-function, complex-structure]
         self,
         *args,
         replace: bool = True,
@@ -70,15 +70,6 @@ class TemporaryMixin[T]:
                     msg = t("managers.collection_positional_only")
                     raise TemporaryMixinError(msg)
                 value = list(args) if replace else [*self._items, *args]
-            elif hasattr(self, "_items") and isinstance(self._items, dict):
-                items = kwargs
-                if args:
-                    msg = t("managers.context_keywords_only")
-                    raise TemporaryMixinError(msg)
-                normalized = {
-                    normalize_context_key(key): value for key, value in items.items()
-                }
-                value = normalized if replace else {**self._items, **normalized}
             else:
                 msg = t(
                     "managers.temporary_unsupported", class_name=self.__class__.__name__
@@ -187,3 +178,93 @@ class ItemMixin(TemporaryMixin[T]):
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(item={self._item!r})"
+
+
+class MappingMixin[V](TemporaryMixin[dict[str, V]]):
+    __slots__ = ("_fallback", "_var")
+    _normalize_key: Callable[[str], str]
+    _normalize_value: Callable[[Any], V] = staticmethod(lambda value: value)
+
+    def __init__(self, name: str, fallback: dict[str, V]) -> None:
+        self._fallback = fallback
+        self._var: ContextVar[dict[str, V]] = ContextVar(f"{name}_{id(self)}")
+
+    def _data(self) -> dict[str, V]:
+        return self._var.get(self._fallback)
+
+    def _prepare(self, items: dict[str, Any]) -> dict[str, V]:
+        return {
+            self._normalize_key(key): self._normalize_value(value)
+            for key, value in items.items()
+        }
+
+    def get(self) -> dict[str, V]:
+        return dict(self._data())
+
+    def clear(self) -> None:
+        self._var.set(dict(self._fallback))
+
+    def update(self, **items: V) -> None:
+        self._var.set({**self._data(), **self._prepare(items)})
+
+    def keys(self) -> list[str]:
+        return list(self._data().keys())
+
+    def values(self) -> list[V]:
+        return list(self._data().values())
+
+    def items(self) -> list[tuple[str, V]]:
+        return list(self._data().items())
+
+    @contextmanager
+    def temporary(  # ruff: ignore[missing-return-annotation-for-private-function]
+        self, *, replace: bool = False, **items: V
+    ):
+        new = self._prepare(items)
+        token = self._var.set(new if replace else {**self._data(), **new})
+        try:
+            yield
+        finally:
+            self._var.reset(token)
+
+    def copy(self) -> Self:
+        return type(self)(**self._data())
+
+    def __copy__(self) -> Self:
+        return self.copy()
+
+    def __len__(self) -> int:
+        return len(self._data())
+
+    def __bool__(self) -> bool:
+        return True
+
+    def __iter__(self) -> Iterator[tuple[str, V]]:
+        return iter(self.items())
+
+    def __contains__(self, key: str) -> bool:
+        try:
+            key = self._normalize_key(key)
+        except InvalidNameException:
+            return False
+        return key in self._data()
+
+    def __getitem__(self, key: str) -> V:
+        return self._data()[self._normalize_key(key)]
+
+    def __setitem__(self, key: str, value: V) -> None:
+        self._var.set({
+            **self._data(),
+            self._normalize_key(key): self._normalize_value(value),
+        })
+
+    def __delitem__(self, key: str) -> None:
+        key = self._normalize_key(key)
+        current = self.get()
+        if key not in current:
+            raise ItemNotFoundError(t("managers.item_not_found", name=key))
+        del current[key]
+        self._var.set(current)
+
+    def __str__(self) -> str:
+        return self.__class__.__name__

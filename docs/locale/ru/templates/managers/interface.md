@@ -6,6 +6,7 @@
 | ----- | ----------- |
 | `CollectionMixin` | список: `get`, `add`, `remove`, `clear`, `copy`, `len`, `in`, индекс, перебор |
 | `ItemMixin` | одно значение: `get`, `set`, `copy`, значение `default` |
+| `MappingMixin` | словарь: `get`, `update`, `clear`, `copy`, `keys`, `values`, `items`, `len`, `in`, `[ключ]`, перебор пар |
 | `TemporaryMixin` | временная замена: `temporary(...)` |
 
 ```python
