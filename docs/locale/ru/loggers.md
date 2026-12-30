@@ -127,9 +127,12 @@ False
 | `info(message)` | INFO |
 | `warning(message)` | WARNING |
 | `error(message)` | ERROR |
-| `critical(message)` | CRITICAL |
+| `fatal(message)` | FATAL |
 | `exception(message)` | ERROR + сведения о текущей ошибке |
 | `log(level, message)` | любой |
+
+Для остальных уровней, в том числе `CRITICAL`, отдельных методов нет — используйте
+`log()`.
 
 `level` в `log()` — это `Level.INFO`, имя `"info"` (регистр не важен) или число `50`.
 Для неизвестного имени или числа будет `InvalidLevelError`, для другого типа —
@@ -151,7 +154,7 @@ log.debug("debug")
 log.info("info", tags=["a"], flags={"fast": True}, context={"id": 1})
 log.warning("warning")
 log.error("error")
-log.critical("critical")
+log.fatal("fatal")
 log.log(Level.AUDIT, "audit")
 log.log("notice", "по имени")
 log.log(130, "по числу")
@@ -173,7 +176,7 @@ print(log.log(Level.TRACE, "ниже порога"))
 [дата время] app | INFO: info
 [дата время] app | WARNING: warning
 [дата время] app | ERROR: error
-[дата время] app | CRITICAL: critical
+[дата время] app | FATAL: fatal
 [дата время] app | AUDIT: audit
 [дата время] app | ERROR: через exception()
 [дата время] app | ERROR: то же вручную

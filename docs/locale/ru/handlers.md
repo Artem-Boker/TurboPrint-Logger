@@ -183,7 +183,8 @@ print(Path("logs/app.log").read_text(encoding="utf-8"), end="")
 | `backup_count` | `1` | сколько архивов хранить |
 | `compress` | `True` | сжимать архивы в `.gz` |
 
-Обязателен хотя бы один из `max_bytes`, `max_lines`. Строки считаются по `separator`. Также есть `separator`,
+Обязателен хотя бы один из `max_bytes`, `max_lines`. Параметр `multiprocess`
+описан [ниже](#несколько-процессов-и-один-файл). Строки считаются по `separator`. Также есть `separator`,
 `buffer_size`, `encoding`, `truncate_on_open` (но не `flush_interval`).
 
 ```python
@@ -220,7 +221,7 @@ print(sorted(path.name for path in Path("logs").iterdir()))
 ## TimedRotatingFileHandler
 
 Начинает новый файл по времени. Параметры: `when`, `interval=1`, `backup_count=1`,
-`compress=True`.
+`compress=True`, `multiprocess=False`.
 
 | `when` | Период |
 | -------------------- | ------------------------------------------ |
@@ -264,6 +265,40 @@ print(sorted(path.name for path in Path("logs").iterdir()))
 перезапуск (для `W` граница приходится на четверг, 00:00 UTC). Ротация происходит при
 очередной записи.
 Даты в именах архивов нет. `backup_count` должен быть не меньше 1.
+
+## Несколько процессов и один файл
+
+`RotatingFileHandler` и `TimedRotatingFileHandler` принимают `multiprocess=True`.
+Тогда запись и ротация выполняются под межпроцессной блокировкой.
+
+```python
+from pathlib import Path
+
+from turboprint_logger import get_logger
+from turboprint_logger.handlers import RotatingFileHandler
+
+log = get_logger("worker")
+log.handlers.clear()
+log.handlers.add(
+    RotatingFileHandler("shared.log", max_bytes=1_000_000, multiprocess=True)
+)
+log.info("общий файл")
+log.shutdown()
+
+print(sorted(p.name for p in Path().glob("shared.log*")))
+```
+
+Вывод:
+
+```text
+['shared.log', 'shared.log.lock']
+```
+
+* Включайте режим во всех процессах, пишущих в файл, и задавайте одинаковые параметры
+  ротации.
+* Рядом с логом появляется служебный файл `.lock`.
+* Файл открывается и закрывается на каждую запись, поэтому режим медленнее обычного:
+  включайте его только когда процессов несколько.
 
 ## RoutedHandler
 

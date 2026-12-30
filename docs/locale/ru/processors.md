@@ -49,7 +49,8 @@ print(dict(record.context))
 
 По умолчанию ищутся ключи, оканчивающиеся на `api_key`, `api_secret`,
 `access_token`, `refresh_token`, `client_secret`, `client_id`, `password`, `secret`,
-`token`. Регистр не важен. Свой список **заменяет** стандартный:
+`token`, `apikey`, `пароль`. Регистр не важен, `camelCase` распознаётся так же, как
+`snake_case` (`clientSecret`). Свой список **заменяет** стандартный:
 
 ```python
 from turboprint_logger import get_logger
@@ -73,7 +74,10 @@ print(dict(record.context))
 В тексте сообщения и в traceback готовых форматтеров маскируются:
 
 * пары `ключ=значение` и `ключ: значение`, если ключ подходит под шаблоны;
-* токен после `Bearer`;
+* параметры командной строки: `--password qwerty`;
+* теги вида `<password>qwerty</password>`;
+* данные после `Authorization: Basic`, `Token`, `ApiKey`;
+* токен после `Bearer` (от 8 символов, с цифрой или точкой);
 * пароль в адресе вида `scheme://user:password@host`.
 
 ```python
@@ -93,7 +97,7 @@ log.info("password=qwerty db://admin:hunter2@localhost")
 
 Отключается параметром `mask_message=False`.
 
-> **Это не гарантия.** `пароль qwerty` или `--password qwerty` распознать нельзя.
+> **Это не гарантия.** Секрет без разделителя, например `пароль qwerty`, распознать нельзя.
 > Надёжнее передавать секреты через `context`. Свой `CallbackFormatter`, читающий
 > `record.exception_info`, получает исходное исключение без масок.
 

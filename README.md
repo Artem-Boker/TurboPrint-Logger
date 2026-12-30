@@ -1,5 +1,7 @@
 # TurboPrint-Logger
 
+**Русский** · [English](README.en.md)
+
 Библиотека логирования для Python: цветной вывод, контекст и теги, фильтры, маскирование секретов, ротация файлов и настройка из JSON или YAML.
 
 Требуется **Python 3.12+**. Версия **0.5.2**, лицензия MIT.
@@ -61,7 +63,7 @@ ZeroDivisionError: division by zero
 | `FAIL`, `WARNING`, `SECURITY`, `ERROR`, `AUDIT` | 100, 110, 120, 130, 140 |
 | `CRITICAL`, `ALERT`, `FATAL`, `EMERGENCY` | 150, 160, 170, 180 |
 
-Для `debug`, `info`, `warning`, `error`, `critical` и `exception` есть отдельные методы, остальные уровни передаются в `log()`. Можно завести [свои уровни](https://turboprint-logger.readthedocs.io/ru/latest/levels.html).
+Для `debug`, `info`, `warning`, `error`, `fatal` и `exception` есть отдельные методы, остальные уровни передаются в `log()`. Можно завести [свои уровни](https://turboprint-logger.readthedocs.io/ru/latest/levels.html).
 
 ```python
 from turboprint_logger import Level, get_logger
@@ -145,7 +147,7 @@ log.info("Пишется и на экран, и в файл")
 log.shutdown()  # дописать и закрыть файл
 ```
 
-Старые файлы по умолчанию сжимаются в `.gz`. Подробнее: [обработчики](https://turboprint-logger.readthedocs.io/ru/latest/handlers.html).
+Старые файлы по умолчанию сжимаются в `.gz`. Если в один файл пишут несколько процессов, добавьте `multiprocess=True`. Подробнее: [обработчики](https://turboprint-logger.readthedocs.io/ru/latest/handlers.html).
 
 ## Форматтеры
 
@@ -333,12 +335,19 @@ tp demo levels    # таблица уровней
 tp watch          # зависимости пакета
 ```
 
-Команды `tp config …` пока не реализованы. Подробнее: [CLI](https://turboprint-logger.readthedocs.io/ru/latest/cli.html).
+`tp config` работает с файлами конфигурации: создаёт, проверяет, сравнивает и объединяет их, переносит настройки из `logging`.
+
+```bash
+tp config generate prod --out logging.json
+tp config validate logging.json
+```
+
+Подробнее: [CLI](https://turboprint-logger.readthedocs.io/ru/latest/cli.html).
 
 ## Что стоит знать заранее
 
 * `get_logger(__name__)` в запускаемом файле вызовет ошибку: имя `__main__` недопустимо.
-* `${...}` в файле конфигурации всегда читается как переменная окружения, поэтому шаблоны форматтеров задавайте из кода.
+* `${...}` в файле конфигурации читается как переменная окружения: в шаблонах форматтеров пишите `$${message}`.
 * `context` и `flags` логгера не видны в новых потоках.
 * `globals.formatter` не используется: задавайте форматтер обработчику или логгеру.
 * Traceback кэшируется в записи: `add_note()` после первого форматирования в вывод не попадёт.
@@ -349,11 +358,8 @@ tp watch          # зависимости пакета
 
 ```bash
 uv sync --all-groups --all-extras
-nox -s lints                  # ruff и ty
+nox -s lint                   # ruff и ty
 nox -s docs                   # документация Sphinx
-python dev/benchmark.py       # замеры скорости
 ```
-
-О скорости и замерах: [производительность](https://turboprint-logger.readthedocs.io/ru/latest/performance.html).
 
 Подробнее: [руководство разработчика](https://turboprint-logger.readthedocs.io/ru/latest/development.html) и [словарь терминов](https://turboprint-logger.readthedocs.io/ru/latest/glossary.html).
